@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>2026 Story Recap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root {
+    --bg: #05070b;
+    --card-bg: #0b0e17;
+    --accent: #fc4c02;
+    --accent-2: #ff8a3d;
+    --accent-glow: rgba(252, 76, 2, 0.35);
+    --green: #4ade80;
+    --border: rgba(255, 255, 255, 0.10);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: #f8fafc;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Subtle desktop backdrop */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(circle at 20% 15%, rgba(252, 76, 2, 0.14), transparent 40%),
+      radial-gradient(circle at 80% 85%, rgba(255, 138, 61, 0.09), transparent 42%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .stage-wrap {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 12px 24px;
+    gap: 14px;
+  }
+
+  /* True 9:16 Vertical Story Frame */
+  .story-frame {
+    position: relative;
+    width: 100%;
+    max-width: 405px;
+    aspect-ratio: 9 / 16;
+    max-height: 82vh;
+    border-radius: 28px;
+    overflow: hidden;
+    background: #0a0d16;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 32px 72px rgba(0, 0, 0, 0.72), 0 0 48px rgba(252, 76, 2, 0.14);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* Clean Record Mode: hides external controls & fills viewport nicely */
+  body.record-mode .controls-bar,
+  body.record-mode .top-helper {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+  body.record-mode .story-frame {
+    max-height: 92vh;
+  }
+
+  @media (max-width: 460px) {
+    .stage-wrap { padding: 8px 8px 16px; gap: 10px; }
+    .story-frame {
+      max-width: 100%;
+      max-height: 78vh;
+      border-radius: 22px;
+    }
+    body.record-mode .stage-wrap { padding: 0; }
+    body.record-mode .story-frame {
+      max-height: 100vh;
+      height: 100dvh;
+      width: 100vw;
+      border-radius: 0;
+      border: none;
+    }
+  }
+
+  /* Top 5-Segment Auto-Progress Bar */
+  .story-progress {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    right: 14px;
+    z-index: 30;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 5px;
+    pointer-events: none;
+  }
+  .prog-track {
+    height: 3.5px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.22);
+    overflow: hidden;
+  }
+  .prog-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  }
+
+  /* Story Header Overlay */
+  .story-header {
+    position: absolute;
+    top: 28px;
+    left: 16px;
+    right: 16px;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+
+  /* Tap Zones (Left = Prev, Right = Next) */
+  .tap-zones {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    display: grid;
+    grid-template-columns: 32% 68%;
+  }
+  .tap-zone { cursor: pointer; }
+
+  /* Card Base & Kinetic Entrance */
+  .story-card {
+    position: absolute;
+    inset: 0;
+    padding: 76px 24px 34px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    opacity: 0;
+    transform: scale(1.03);
+    pointer-events: none;
+    transition: opacity 0.36s cubic-bezier(0.16, 1, 0.3, 1), transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .story-card.active {
+    opacity: 1;
+    transform: scale(1);
+    pointer-events: auto;
+  }
+
+  /* Distinct Strava-Inspired Card Backdrops */
+  .card-bg-0 {
+    background:
+      radial-gradient(circle at 85% 18%, rgba(252, 76, 2, 0.42), transparent 52%),
+      radial-gradient(circle at 12% 88%, rgba(255, 138, 61, 0.20), transparent 50%),
+      linear-gradient(165deg, #131726 0%, #090c14 55%, #190d08 100%);
+  }
+  .card-bg-1 {
+    background:
+      radial-gradient(circle at 20% 22%, rgba(252, 76, 2, 0.36), transparent 50%),
+      radial-gradient(circle at 88% 76%, rgba(74, 222, 128, 0.16), transparent 48%),
+      linear-gradient(165deg, #101624 0%, #080b12 60%, #15120c 100%);
+  }
+  .card-bg-2 {
+    background:
+      radial-gradient(circle at 50% 34%, rgba(252, 76, 2, 0.38), transparent 52%),
+      radial-gradient(circle at 15% 85%, rgba(56, 189, 248, 0.16), transparent 48%),
+      linear-gradient(165deg, #151828 0%, #090c15 58%, #1a0f0a 100%);
+  }
+  .card-bg-3 {
+    background:
+      radial-gradient(circle at 82% 24%, rgba(252, 76, 2, 0.40), transparent 52%),
+      radial-gradient(circle at 18% 78%, rgba(255, 138, 61, 0.18), transparent 50%),
+      linear-gradient(165deg, #121625 0%, #080b12 58%, #1c0f08 100%);
+  }
+  .card-bg-4 {
+    background:
+      radial-gradient(circle at 50% 10%, rgba(252, 76, 2, 0.44), transparent 54%),
+      radial-gradient(circle at 50% 96%, rgba(255, 138, 61, 0.22), transparent 50%),
+      linear-gradient(165deg, #141928 0%, #090c14 55%, #1d100a 100%);
+  }
+
+  .orange-grad {
+    background: linear-gradient(95deg, #ff6a26 0%, #ff9d52 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .glass-tile {
+    background: rgba(255, 255, 255, 0.055);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-radius: 16px;
+  }
+
+  /* 52-Week Glowing Dot Matrix */
+  .weeks-grid {
+    display: grid;
+    grid-template-columns: repeat(13, 1fr);
+    gap: 5px;
+  }
+  .wk-dot {
+    aspect-ratio: 1;
+    border-radius: 4px;
+    background: linear-gradient(135deg, #fc4c02, #ff8a3d);
+    box-shadow: 0 0 8px rgba(252, 76, 2, 0.42);
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  .story-card.active .wk-dot {
+    animation: popIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  @keyframes popIn {
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  /* Animated Comeback Line */
+  .comeback-path {
+    stroke-dasharray: 420;
+    stroke-dashoffset: 420;
+  }
+  .story-card.active .comeback-path {
+    animation: drawLine 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.15s forwards;
+  }
+  @keyframes drawLine {
+    to { stroke-dashoffset: 0; }
+  }
+
+  /* Toast Notification (no alert()) */
+  #toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translate(-50%, 20px);
+    background: rgba(15, 23, 42, 0.96);
+    border: 1px solid rgba(252, 76, 2, 0.55);
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 200;
+    white-space: nowrap;
+  }
+  #toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  /* Modal for 5-Card PNG Gallery */
+  #galleryModal {
+    position: fixed;
+    inset: 0;
+    z-index: 150;
+    background: rgba(5, 7, 11, 0.92);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    display: none;
+    overflow-y: auto;
+    padding: 20px 14px 40px;
+  }
+  #galleryModal.open { display: block; }
+</style>
+</head>
+<body>
+
+<div id="toast"></div>
+
+<div class="stage-wrap">
+  <!-- Subtle Top Helper -->
+  <div class="top-helper w-full max-w-[405px] flex items-center justify-between px-1">
+    <div class="flex items-center gap-2">
+      <span class="w-6 h-6 rounded-lg bg-gradient-to-br from-[#fc4c02] to-[#ff8a3d] text-[11px] font-black flex items-center justify-center text-white">26</span>
+      <span class="text-xs font-extrabold uppercase tracking-wider text-slate-300">20s Auto-Play Story Deck</span>
+    </div>
+    <span id="timerLabel" class="text-xs font-bold text-slate-400">Card 1 / 5 • 4.0s</span>
+  </div>
+
+  <!-- ===================================================== -->
+  <!-- 9:16 VERTICAL STORY FRAME                             -->
+  <!-- ===================================================== -->
+  <div id="storyFrame" class="story-frame" aria-label="2026 Year in Sport Story Deck">
+
+    <!-- 5 Animated Progress Bars -->
+    <div class="story-progress">
+      <div class="prog-track"><div class="prog-fill" id="pfill-0"></div></div>
+      <div class="prog-track"><div class="prog-fill" id="pfill-1"></div></div>
+      <div class="prog-track"><div class="prog-fill" id="pfill-2"></div></div>
+      <div class="prog-track"><div class="prog-fill" id="pfill-3"></div></div>
+      <div class="prog-track"><div class="prog-fill" id="pfill-4"></div></div>
+    </div>
+
+    <!-- Story Header Brand -->
+    <div class="story-header">
+      <div>
+        <div class="text-[11px] font-black uppercase tracking-[0.16em] text-slate-300 leading-none">2026 • Year in Sport</div>
+      </div>
+      <span id="pausedBadge" class="hidden text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-black/50 border border-white/20 text-white">Paused</span>
+    </div>
+
+    <!-- Tap Navigation Zones -->
+    <div class="tap-zones">
+      <div class="tap-zone" id="tapPrev" title="Previous card"></div>
+      <div class="tap-zone" id="tapNext" title="Next card"></div>
+    </div>
+
+    <!-- CARD 1: YEAR IN MOTION -->
+    <article class="story-card card-bg-0 active" data-card="0">
+      <div>
+        <div class="inline-block text-[11px] font-black uppercase tracking-[0.16em] text-[#ff8a3d] mb-1.5">01 • YEAR IN MOTION</div>
+        <h1 class="text-3xl font-black tracking-tight text-white leading-tight">Showing Up Adds Up.</h1>
+      </div>
+
+      <div class="my-auto py-1">
+        <div class="text-[11px] font-extrabold uppercase tracking-[0.14em] text-slate-400">Total Workouts</div>
+        <div class="text-[76px] leading-[0.92] font-black orange-grad tracking-tighter my-1" data-count="414">414</div>
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-extrabold mt-1.5">
+          ▲ +16.9% vs 2025 • All-Time Record
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 mt-4">
+          <div class="glass-tile p-3">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Time Moving</div>
+            <div class="text-2xl font-black text-white mt-0.5" data-count="292.7" data-decimals="1" data-suffix="h">292.7h</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">12.2 full days</div>
+          </div>
+          <div class="glass-tile p-3">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Active Burn</div>
+            <div class="text-2xl font-black text-white mt-0.5" data-count="103862" data-comma="true">103,862</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">~30 lbs energy</div>
+          </div>
+        </div>
+
+        <!-- Heart Rate Profile Strip -->
+        <div class="glass-tile px-3.5 py-2.5 mt-2.5 flex items-center justify-between border-rose-400/25">
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Heart Rate Profile</div>
+            <div class="text-[11px] text-slate-300 font-semibold mt-0.5">Avg HR • <span class="text-rose-300 font-bold">182 bpm peak</span></div>
+          </div>
+          <div class="text-2xl font-black text-white tracking-tight">115.0 <span class="text-xs font-bold text-slate-400">bpm</span></div>
+        </div>
+      </div>
+
+      <div class="glass-tile p-3.5 border-[#fc4c02]/35">
+        <p class="text-sm font-extrabold text-white leading-snug">
+          “Showed up <span class="text-[#ff8a3d]">4 out of every 5 days</span> in 2026 — 293 of 365 days active.”
+        </p>
+      </div>
+    </article>
+
+    <!-- CARD 2: CONSISTENCY -->
+    <article class="story-card card-bg-1" data-card="1">
+      <div>
+        <div class="inline-block text-[11px] font-black uppercase tracking-[0.16em] text-[#ff8a3d] mb-2">02 • CONSISTENCY</div>
+        <h2 class="text-3xl font-black tracking-tight text-white leading-tight">No Missed Weeks.</h2>
+      </div>
+
+      <div class="my-auto py-2">
+        <div class="flex items-baseline gap-2">
+          <span class="text-[76px] leading-[0.95] font-black orange-grad tracking-tighter" data-count="52">52</span>
+          <span class="text-3xl font-black text-slate-400">/ 52</span>
+        </div>
+        <div class="text-xs font-extrabold uppercase tracking-[0.14em] text-slate-300 mt-1 mb-4">Consecutive Active Weeks</div>
+
+        <!-- 52 Glowing Week Blocks -->
+        <div id="weeksGrid" class="weeks-grid mb-5"></div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="glass-tile p-3.5">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Peak Daily Streak</div>
+            <div class="text-2xl font-black text-[#ff8a3d] mt-0.5" data-count="26" data-suffix=" Days">26 Days</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Nov 30 – Dec 25</div>
+          </div>
+          <div class="glass-tile p-3.5">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">December Tear</div>
+            <div class="text-2xl font-black text-emerald-400 mt-0.5">30 / 31</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">96.8% active days</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-tile p-4 border-emerald-400/25">
+        <p class="text-sm font-extrabold text-white leading-snug">
+          “Averaged <span class="text-[#ff8a3d]">5.6 active days every week</span>.”
+        </p>
+      </div>
+    </article>
+
+    <!-- CARD 3: DAILY RHYTHM -->
+    <article class="story-card card-bg-2" data-card="2">
+      <div>
+        <div class="inline-block text-[11px] font-black uppercase tracking-[0.16em] text-[#ff8a3d] mb-2">03 • DAILY RHYTHM</div>
+        <h2 class="text-3xl font-black tracking-tight text-white leading-[1.08]">The <span class="orange-grad">5:30 PM</span> Routine.</h2>
+      </div>
+
+      <div class="my-auto py-2">
+        <!-- Clockwork Callout -->
+        <div class="glass-tile p-4 mb-4 flex items-center justify-between border-[#fc4c02]/40">
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Signature Launch Slot</div>
+            <div class="text-4xl font-black text-white tracking-tight mt-0.5">5:30 PM</div>
+            <div class="text-xs text-[#ff8a3d] font-bold mt-0.5">181 sessions • 44% of the year</div>
+          </div>
+          <div class="w-16 h-16 rounded-full border-4 border-[#fc4c02] bg-[#fc4c02]/15 flex items-center justify-center shrink-0 shadow-[0_0_24px_rgba(252,76,2,0.4)]">
+            <span class="text-sm font-black text-white">44%</span>
+          </div>
+        </div>
+
+        <!-- Sport Dominance Bars -->
+        <div class="flex flex-col gap-3">
+          <div class="glass-tile p-3.5">
+            <div class="flex justify-between items-baseline mb-1.5">
+              <span class="text-sm font-extrabold text-white">CrossFit</span>
+              <span class="text-sm font-black text-[#ff8a3d]">273 sessions • 77% hrs</span>
+            </div>
+            <div class="h-2.5 rounded-full bg-white/10 overflow-hidden">
+              <div class="h-full rounded-full bg-gradient-to-r from-[#fc4c02] to-[#ff8a3d]" style="width: 77%;"></div>
+            </div>
+            <div class="text-[11px] text-slate-400 mt-1.5">224.2 hrs • 92,151 kcal • 182 bpm peak HR</div>
+          </div>
+
+          <div class="glass-tile p-3.5">
+            <div class="flex justify-between items-baseline mb-1.5">
+              <span class="text-sm font-extrabold text-white">Walking &amp; Hikes</span>
+              <span class="text-sm font-black text-sky-300">134 sessions • 3.4 marathons</span>
+            </div>
+            <div class="h-2.5 rounded-full bg-white/10 overflow-hidden">
+              <div class="h-full rounded-full bg-gradient-to-r from-sky-400 to-indigo-400" style="width: 34%;"></div>
+            </div>
+            <div class="text-[11px] text-slate-400 mt-1.5">88.8 mi walked + 13.9 mi hiking</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-tile p-4">
+        <p class="text-sm font-extrabold text-white leading-snug">
+          “Same time, steady effort—5:30 PM became the daily anchor.”
+        </p>
+      </div>
+    </article>
+
+    <!-- CARD 4: THE JOURNEY -->
+    <article class="story-card card-bg-3" data-card="3">
+      <div>
+        <div class="inline-block text-[11px] font-black uppercase tracking-[0.16em] text-[#ff8a3d] mb-2">04 • THE JOURNEY</div>
+        <h2 class="text-2xl font-black tracking-tight text-white leading-tight">From 2023 Reset to All-Time Highs.</h2>
+      </div>
+
+      <div class="my-auto py-2">
+        <div class="text-[76px] leading-[0.95] font-black orange-grad tracking-tighter" data-count="557" data-prefix="+" data-suffix="%">+557%</div>
+        <div class="text-xs font-extrabold uppercase tracking-[0.12em] text-slate-300 mt-1.5 mb-5">3-Year Workout Surge (63 → 414)</div>
+
+        <!-- Clean Glowing Comeback Line SVG -->
+        <div class="glass-tile p-4 mb-4">
+          <svg viewBox="0 0 320 155" class="w-full h-auto block overflow-visible">
+            <defs>
+              <linearGradient id="cbArea" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fc4c02" stop-opacity="0.42" />
+                <stop offset="100%" stop-color="#fc4c02" stop-opacity="0.0" />
+              </linearGradient>
+            </defs>
+            <line x1="26" y1="120" x2="294" y2="120" stroke="rgba(255,255,255,0.1)" stroke-dasharray="3,4" />
+            <path d="M 28 112 L 116 62 L 204 38 L 292 22 L 292 120 L 28 120 Z" fill="url(#cbArea)" />
+            <path class="comeback-path" d="M 28 112 L 116 62 L 204 38 L 292 22" fill="none" stroke="#fc4c02" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+
+            <!-- Nodes -->
+            <circle cx="28" cy="112" r="5" fill="#94a3b8" stroke="#0a0d16" stroke-width="2" />
+            <text x="28" y="100" fill="#94a3b8" font-size="11" font-weight="800" text-anchor="middle">63</text>
+            <text x="28" y="140" fill="#94a3b8" font-size="11" font-weight="700" text-anchor="middle">2023</text>
+
+            <circle cx="116" cy="62" r="5.5" fill="#fc4c02" stroke="#0a0d16" stroke-width="2" />
+            <text x="116" y="49" fill="#e2e8f0" font-size="11" font-weight="800" text-anchor="middle">252</text>
+            <text x="116" y="140" fill="#94a3b8" font-size="11" font-weight="700" text-anchor="middle">2024</text>
+
+            <circle cx="204" cy="38" r="6" fill="#fc4c02" stroke="#0a0d16" stroke-width="2" />
+            <text x="204" y="25" fill="#e2e8f0" font-size="11" font-weight="800" text-anchor="middle">354</text>
+            <text x="204" y="140" fill="#94a3b8" font-size="11" font-weight="700" text-anchor="middle">2025</text>
+
+            <circle cx="292" cy="22" r="8" fill="#ff8a3d" stroke="#fff" stroke-width="2.5" />
+            <text x="292" y="9" fill="#ff8a3d" font-size="13" font-weight="900" text-anchor="middle">414</text>
+            <text x="292" y="140" fill="#fff" font-size="12" font-weight="900" text-anchor="middle">2026</text>
+          </svg>
+        </div>
+
+        <div class="flex items-center justify-between glass-tile px-4 py-3">
+          <span class="text-xs font-bold text-slate-400">Active Days Share</span>
+          <span class="text-sm font-black text-white">16.7% <span class="text-[#ff8a3d] mx-1">→</span> <span class="text-emerald-400">80.3%</span></span>
+        </div>
+      </div>
+
+      <div class="glass-tile p-4 border-[#fc4c02]/35">
+        <p class="text-sm font-extrabold text-white leading-snug">
+          “Three straight years of leveling up—and 2026 broke every record.”
+        </p>
+      </div>
+    </article>
+
+    <!-- CARD 5: 2026 SUMMARY -->
+    <article class="story-card card-bg-4" data-card="4">
+      <div class="flex items-start justify-between">
+        <div>
+          <div class="text-[11px] font-black uppercase tracking-[0.16em] text-[#ff8a3d] mb-1">05 • 2026 SUMMARY</div>
+          <h2 class="text-2xl font-black tracking-tight text-white leading-none">2026 <span class="orange-grad">YEAR IN SPORT</span></h2>
+        </div>
+      </div>
+
+      <div class="my-auto py-1 flex flex-col gap-2.5">
+        <div class="grid grid-cols-2 gap-2">
+          <div class="glass-tile p-2.5 border-[#fc4c02]/40">
+            <div class="text-[9px] font-bold uppercase tracking-wider text-slate-400">Workouts</div>
+            <div class="text-2xl font-black orange-grad leading-tight mt-0.5">414</div>
+            <div class="text-[10px] text-emerald-400 font-bold">+16.9% vs 2025</div>
+          </div>
+          <div class="glass-tile p-2.5">
+            <div class="text-[9px] font-bold uppercase tracking-wider text-slate-400">Total Hours</div>
+            <div class="text-2xl font-black text-white leading-tight mt-0.5">292.7h</div>
+            <div class="text-[10px] text-slate-400 font-semibold">12.2 full days</div>
+          </div>
+          <div class="glass-tile p-2.5">
+            <div class="text-[9px] font-bold uppercase tracking-wider text-slate-400">Active Calories</div>
+            <div class="text-2xl font-black text-white leading-tight mt-0.5">103,862</div>
+            <div class="text-[10px] text-emerald-400 font-bold">+16.8% vs 2025</div>
+          </div>
+          <div class="glass-tile p-2.5 border-[#fc4c02]/40">
+            <div class="text-[9px] font-bold uppercase tracking-wider text-slate-400">Weekly Streak</div>
+            <div class="text-2xl font-black orange-grad leading-tight mt-0.5">52/52</div>
+            <div class="text-[10px] text-slate-400 font-semibold">293 active days (80%)</div>
+          </div>
+        </div>
+
+        <!-- Complete Sport Breakdown -->
+        <div class="glass-tile p-3 flex flex-col gap-1.5">
+          <div class="flex items-center justify-between border-b border-white/10 pb-1.5 mb-0.5">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#ff8a3d]">Sport Breakdown</span>
+          </div>
+
+          <div class="flex items-baseline justify-between gap-2 text-[11px]">
+            <span class="font-extrabold text-white shrink-0">CrossFit</span>
+            <span class="text-slate-300 text-right leading-tight">273 sessions • 224.2 hrs</span>
+          </div>
+          <div class="flex items-baseline justify-between gap-2 text-[11px] border-t border-white/5 pt-1.5">
+            <span class="font-bold text-slate-100 shrink-0">Indoor Walk</span>
+            <span class="text-slate-300 text-right leading-tight">114 • 46.8h • 69.4 mi</span>
+          </div>
+          <div class="flex items-baseline justify-between gap-2 text-[11px] border-t border-white/5 pt-1.5">
+            <span class="font-bold text-slate-100 shrink-0">Outdoor Walk</span>
+            <span class="text-slate-300 text-right leading-tight">16 • 9.6h • 19.4 mi</span>
+          </div>
+          <div class="flex items-baseline justify-between gap-2 text-[11px] border-t border-white/5 pt-1.5">
+            <span class="font-bold text-slate-100 shrink-0">Hiking</span>
+            <span class="text-slate-300 text-right leading-tight">4 • 7.4h • 13.9 mi</span>
+          </div>
+          <div class="flex items-baseline justify-between gap-2 text-[11px] border-t border-white/5 pt-1.5">
+            <span class="font-bold text-slate-100 shrink-0">Cycling (In/Out)</span>
+            <span class="text-slate-300 text-right leading-tight">7 • 3.7h • 11.8 mi</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="border-t border-white/15 pt-2.5 flex items-center justify-between text-[11px] font-bold text-slate-400">
+        <span>JAN 1 – DEC 31, 2026</span>
+        <span class="text-[#ff8a3d]">5:30 PM ROUTINE</span>
+      </div>
+    </article>
+
+  </div>
+
+  <!-- ===================================================== -->
+  <!-- CONTROLS & 1080x1920 PNG EXPORT TOOLBAR               -->
+  <!-- ===================================================== -->
+  <div class="controls-bar w-full max-w-[405px] flex flex-col gap-2.5">
+    <!-- Playback Controls -->
+    <div class="grid grid-cols-3 gap-2">
+      <button id="btnPlayPause" type="button" onclick="togglePlay()" class="py-2.5 px-3 rounded-xl text-xs font-extrabold bg-[#131826] hover:bg-[#1b2236] border border-white/12 text-white transition cursor-pointer">
+        ⏸ Pause
+      </button>
+      <button type="button" onclick="startCleanRecord()" class="py-2.5 px-3 rounded-xl text-xs font-extrabold bg-gradient-to-r from-[#fc4c02] to-[#ff8a3d] text-white shadow-[0_6px_18px_rgba(252,76,2,0.35)] transition cursor-pointer">
+        ● 20s Record Mode
+      </button>
+      <button type="button" onclick="restartDeck()" class="py-2.5 px-3 rounded-xl text-xs font-extrabold bg-[#131826] hover:bg-[#1b2236] border border-white/12 text-white transition cursor-pointer">
+        ↺ Replay
+      </button>
+    </div>
+
+    <!-- PNG Export Controls -->
+    <div class="grid grid-cols-2 gap-2">
+      <button type="button" onclick="downloadSingleCard(currentCard)" class="py-2.5 px-3 rounded-xl text-xs font-extrabold bg-[#131826] hover:bg-[#1b2236] border border-[#fc4c02]/40 text-[#ff8a3d] transition cursor-pointer">
+        ⬇ Save This Card (PNG)
+      </button>
+      <button type="button" onclick="openPngGallery()" class="py-2.5 px-3 rounded-xl text-xs font-extrabold bg-[#131826] hover:bg-[#1b2236] border border-white/15 text-white transition cursor-pointer">
+        🖼 All 5 Vertical PNGs
+      </button>
+    </div>
+
+    <div class="text-center text-[11px] text-slate-500">
+      Tap left/right to skip • Hold card to pause • Exports crisp 1080×1920 PNGs
+    </div>
+  </div>
+</div>
+
+<!-- ===================================================== -->
+<!-- 5-CARD 1080x1920 PNG GALLERY MODAL (GREAT FOR IPHONE) -->
+<!-- ===================================================== -->
+<div id="galleryModal" aria-modal="true" role="dialog">
+  <div class="max-w-5xl mx-auto">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-5 border-b border-white/10 pb-4">
+      <div>
+        <div class="text-xs font-extrabold uppercase tracking-widest text-[#ff8a3d]">1080 × 1920 Vertical Story Sequence</div>
+        <h3 class="text-xl font-black text-white mt-0.5">All 5 Shareable PNG Cards</h3>
+        <p class="text-xs text-slate-400 mt-1">Desktop: click Download All or any card. iPhone: press &amp; hold any image → Save to Photos.</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="downloadAllCards()" class="px-4 py-2.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-[#fc4c02] to-[#ff8a3d] text-white cursor-pointer">
+          ⬇ Download All 5 PNGs
+        </button>
+        <button type="button" onclick="closePngGallery()" class="px-4 py-2.5 rounded-xl text-xs font-extrabold bg-[#131826] border border-white/15 text-white cursor-pointer">
+          ✕ Close
+        </button>
+      </div>
+    </div>
+
+    <div id="galleryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4"></div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// STORY DECK PLAYBACK ENGINE (5 CARDS × 4.0s = 20 SECONDS)
+// ============================================================
+const TOTAL_CARDS = 5;
+const CARD_DURATION_MS = 4000; // 5 * 4s = 20s total
+let currentCard = 0;
+let isPlaying = true;
+let isHolding = false;
+let elapsedMs = 0;
+let lastFrameTs = null;
+let rafId = null;
+
+const cards = Array.from(document.querySelectorAll('.story-card'));
+const fills = Array.from({ length: TOTAL_CARDS }, (_, i) => document.getElementById(`pfill-${i}`));
+const timerLabel = document.getElementById('timerLabel');
+const btnPlayPause = document.getElementById('btnPlayPause');
+const pausedBadge = document.getElementById('pausedBadge');
+
+// Build 52 glowing week blocks on Card 2
+(function buildWeeksGrid() {
+  const wg = document.getElementById('weeksGrid');
+  if (!wg) return;
+  for (let i = 0; i < 52; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'wk-dot';
+    dot.style.animationDelay = `${(i * 14)}ms`;
+    wg.appendChild(dot);
+  }
+})();
+
+// Animate numbers on active card
+function animateCardCounts(cardIdx) {
+  const cardEl = cards[cardIdx];
+  if (!cardEl) return;
+  cardEl.querySelectorAll('[data-count]').forEach(el => {
+    const target = parseFloat(el.dataset.count);
+    const decimals = parseInt(el.dataset.decimals || '0', 10);
+    const useComma = el.dataset.comma === 'true';
+    const prefix = el.dataset.prefix || '';
+    const suffix = el.dataset.suffix || '';
+    const startTs = performance.now();
+    const dur = 750;
+
+    function tick(now) {
+      const t = Math.min(1, (now - startTs) / dur);
+      const eased = 1 - Math.pow(1 - t, 3);
+      const val = target * eased;
+      let formatted = decimals > 0 ? val.toFixed(decimals) : Math.round(val).toString();
+      if (useComma) formatted = Number(formatted).toLocaleString('en-US');
+      el.textContent = `${prefix}${formatted}${suffix}`;
+      if (t < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  });
+}
+
+function showCard(idx) {
+  currentCard = ((idx % TOTAL_CARDS) + TOTAL_CARDS) % TOTAL_CARDS;
+  elapsedMs = 0;
+
+  cards.forEach((c, i) => c.classList.toggle('active', i === currentCard));
+  fills.forEach((f, i) => {
+    if (i < currentCard) f.style.width = '100%';
+    else f.style.width = '0%';
+  });
+
+  animateCardCounts(currentCard);
+  updateTimerUI();
+}
+
+function updateTimerUI() {
+  const rem = Math.max(0, (CARD_DURATION_MS - elapsedMs) / 1000).toFixed(1);
+  if (timerLabel) timerLabel.textContent = `Card ${currentCard + 1} / ${TOTAL_CARDS} • ${rem}s`;
+}
+
+function loop(ts) {
+  if (lastFrameTs === null) lastFrameTs = ts;
+  const dt = ts - lastFrameTs;
+  lastFrameTs = ts;
+
+  if (isPlaying && !isHolding) {
+    elapsedMs += dt;
+    const pct = Math.min(100, (elapsedMs / CARD_DURATION_MS) * 100);
+    fills[currentCard].style.width = `${pct}%`;
+    updateTimerUI();
+
+    if (elapsedMs >= CARD_DURATION_MS) {
+      if (document.body.classList.contains('record-mode') && currentCard === TOTAL_CARDS - 1) {
+        // Finished 20s recording pass: exit record mode cleanly
+        document.body.classList.remove('record-mode');
+        isPlaying = false;
+        syncPlayUI();
+        showToast('20s Story finished! Stop screen recording.');
+      } else {
+        showCard(currentCard + 1);
+      }
+    }
+  }
+  rafId = requestAnimationFrame(loop);
+}
+
+function syncPlayUI() {
+  btnPlayPause.textContent = isPlaying ? '⏸ Pause' : '▶ Play';
+  pausedBadge.classList.toggle('hidden', isPlaying && !isHolding);
+}
+
+function togglePlay() {
+  isPlaying = !isPlaying;
+  syncPlayUI();
+}
+
+function restartDeck() {
+  isPlaying = true;
+  syncPlayUI();
+  showCard(0);
+}
+
+function startCleanRecord() {
+  document.body.classList.add('record-mode');
+  isPlaying = true;
+  syncPlayUI();
+  showCard(0);
+  showToast('20s Clean Record Mode started — tap screen to exit early');
+}
+
+// Tap navigation & press-and-hold pause
+const storyFrame = document.getElementById('storyFrame');
+let holdTimer = null;
+let didHold = false;
+
+function onPointerDown() {
+  didHold = false;
+  holdTimer = setTimeout(() => {
+    didHold = true;
+    isHolding = true;
+    syncPlayUI();
+  }, 180);
+}
+
+function onPointerUp() {
+  clearTimeout(holdTimer);
+  if (isHolding) {
+    isHolding = false;
+    syncPlayUI();
+  }
+}
+
+storyFrame.addEventListener('pointerdown', onPointerDown);
+window.addEventListener('pointerup', onPointerUp);
+
+document.getElementById('tapPrev').addEventListener('click', () => {
+  if (didHold) return;
+  if (document.body.classList.contains('record-mode')) {
+    document.body.classList.remove('record-mode');
+    return;
+  }
+  showCard(currentCard === 0 ? TOTAL_CARDS - 1 : currentCard - 1);
+});
+
+document.getElementById('tapNext').addEventListener('click', () => {
+  if (didHold) return;
+  if (document.body.classList.contains('record-mode')) {
+    document.body.classList.remove('record-mode');
+    return;
+  }
+  showCard(currentCard + 1);
+});
+
+// Keyboard support
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    document.body.classList.remove('record-mode');
+    closePngGallery();
+  }
+  if (e.key === 'ArrowRight') showCard(currentCard + 1);
+  if (e.key === 'ArrowLeft') showCard(currentCard === 0 ? TOTAL_CARDS - 1 : currentCard - 1);
+  if (e.key === ' ') { e.preventDefault(); togglePlay(); }
+});
+
+// Toast Helper
+let toastTimer = null;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+// ============================================================
+// NATIVE 1080 × 1920 CANVAS PNG GENERATOR (ZERO EXTERNAL DEPS)
+// ============================================================
+function roundRectPath(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function drawGlassBox(ctx, x, y, w, h, r = 34, borderCol = 'rgba(255,255,255,0.13)') {
+  roundRectPath(ctx, x, y, w, h, r);
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.055)';
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = borderCol;
+  ctx.stroke();
+}
+
+function drawCardCanvas(cardIndex) {
+  const W = 1080, H = 1920;
+  const canvas = document.createElement('canvas');
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+
+  // 1. Base Gradient Background
+  const bg = ctx.createLinearGradient(0, 0, W * 0.4, H);
+  bg.addColorStop(0, '#131726');
+  bg.addColorStop(0.56, '#090c14');
+  bg.addColorStop(1, '#1b0e08');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Ambient Radial Glows
+  const glow1 = ctx.createRadialGradient(
+    cardIndex === 1 ? 220 : 880,
+    cardIndex === 2 ? 640 : 340,
+    40,
+    cardIndex === 1 ? 220 : 880,
+    cardIndex === 2 ? 640 : 340,
+    620
+  );
+  glow1.addColorStop(0, 'rgba(252, 76, 2, 0.36)');
+  glow1.addColorStop(1, 'rgba(252, 76, 2, 0)');
+  ctx.fillStyle = glow1;
+  ctx.fillRect(0, 0, W, H);
+
+  const glow2 = ctx.createRadialGradient(180, 1640, 20, 180, 1640, 520);
+  glow2.addColorStop(0, cardIndex === 1 ? 'rgba(74, 222, 128, 0.16)' : 'rgba(255, 138, 61, 0.18)');
+  glow2.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = glow2;
+  ctx.fillRect(0, 0, W, H);
+
+  // Orange Text Gradient Helper
+  const orangeGrad = ctx.createLinearGradient(80, 0, 760, 0);
+  orangeGrad.addColorStop(0, '#fc4c02');
+  orangeGrad.addColorStop(1, '#ff9d52');
+
+  // Clean Top Header Brand (no orange 26 box, no name)
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#cbd5e1';
+  ctx.font = '800 28px Inter, -apple-system, sans-serif';
+  ctx.fillText('2026 • YEAR IN SPORT', 76, 134);
+
+  // Card Counter Pill
+  drawGlassBox(ctx, 860, 98, 144, 54, 27);
+  ctx.fillStyle = '#cbd5e1';
+  ctx.font = '800 24px Inter, -apple-system, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(`${cardIndex + 1} / 5`, 932, 134);
+  ctx.textAlign = 'left';
+
+  // ---------------- CARD-SPECIFIC CONTENT ----------------
+  if (cardIndex === 0) {
+    // CARD 1: YEAR IN MOTION
+    ctx.fillStyle = '#ff8a3d';
+    ctx.font = '900 28px Inter, -apple-system, sans-serif';
+    ctx.fillText('01 • YEAR IN MOTION', 76, 275);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 78px Inter, -apple-system, sans-serif';
+    ctx.fillText('Showing Up', 76, 378);
+    ctx.fillText('Adds Up.', 76, 466);
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '800 26px Inter, -apple-system, sans-serif';
+    ctx.fillText('TOTAL WORKOUTS', 76, 610);
+
+    ctx.fillStyle = orangeGrad;
+    ctx.font = '900 245px Inter, -apple-system, sans-serif';
+    ctx.fillText('414', 66, 845);
+
+    // YoY Pill
+    roundRectPath(ctx, 76, 892, 575, 64, 32);
+    ctx.fillStyle = 'rgba(16, 185, 129, 0.16)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(52, 211, 153, 0.38)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = '#6ee7b7';
+    ctx.font = '800 27px Inter, -apple-system, sans-serif';
+    ctx.fillText('▲ +16.9% vs 2025 • All-Time Record', 106, 934);
+
+    // 2 Metric Tiles
+    drawGlassBox(ctx, 76, 1020, 444, 240, 34);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '800 24px Inter, -apple-system, sans-serif';
+    ctx.fillText('TIME MOVING', 112, 1078);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 72px Inter, -apple-system, sans-serif';
+    ctx.fillText('292.7h', 112, 1172);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '600 26px Inter, -apple-system, sans-serif';
+    ctx.fillText('12.2 full days', 112, 1222);
+
+    drawGlassBox(ctx, 560, 1020, 444, 240, 34);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '800 24px Inter, -apple-system, sans-serif';
+    ctx.fillText('ACTIVE BURN', 596, 1078);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 68px Inter, -apple-system, sans-serif';
+    ctx.fillText('103,862', 596, 1172);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '600 26px Inter, -apple-system, sans-serif';
+    ctx.fillText('~30 lbs energy', 596, 1222);
+
+    // Heart Rate Profile Tile
+    drawGlassBox(ctx, 76, 1296, 928, 175, 34, 'rgba(251,113,133,0.32)');
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '800 24px Inter, -apple-system, sans-serif';
+    ctx.fillText('HEART RATE PROFILE', 116, 1360);
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '700 28px Inter, -apple-system, sans-serif';
+    ctx.fillText('Avg HR • 182 bpm peak', 116, 1418);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 64px Inter, -apple-system, sans-serif';
+    ctx.fillText('115.0 bpm', 964, 1408);
+    ctx.textAlign = 'left';
+
+    // Bottom Quote Box
+    drawGlassBox(ctx, 76, 1590, 928, 210, 34, 'rgba(252,76,2,0.4)');
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 36px Inter, -apple-system, sans-serif';
+    ctx.fillText('“Showed up 4 out of every 5 days', 118, 1676);
+    ctx.fillText('in 2026 — 293 of 365 days active.”', 118, 1734);
+
+  } else if (cardIndex === 1) {
+    // CARD 2: CONSISTENCY
+    ctx.fillStyle = '#ff8a3d';
+    ctx.font = '900 28px Inter, -apple-system, sans-serif';
+    ctx.fillText('02 • CONSISTENCY', 76, 275);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 76px Inter, -apple-system, sans-serif';
+    ctx.fillText('No Missed Weeks.', 76, 378);
+
+    ctx.fillStyle = orangeGrad;
+    ctx.font = '900 210px Inter, -apple-system, sans-serif';
+    ctx.fillText('52', 70, 625);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '900 92px Inter, -apple-system, sans-serif';
+    ctx.fillText('/ 52', 350, 625);
+
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '800 28px Inter, -apple-system, sans-serif';
+    ctx.fillText('CONSECUTIVE ACTIVE WEEKS', 76, 690);
+
+    // 52 Glowing Week Blocks (13 cols × 4 rows)
+    const startX = 76, startY = 740, cell = 58, gap = 14;
+    for (let i = 0; i < 52; i++) {
+      const col = i % 13;
+      const row = Math.floor(i / 13);
+      const bx = startX + col * (cell + gap);
+      const by = startY + row * (cell + gap);
+      const g = ctx.createLinearGradient(bx, by, bx + cell, by + cell);
+      g.addColorStop(0, '#fc4c02');
+      g.addColorStop(1, '#ff8a3d');
+      roundRectPath(ctx, bx, by, cell, cell, 12);
+      ctx.fillStyle = g;
+      ctx.fill();
+    }
+
+    // 2 Metric Tiles
+    drawGlassBox(ctx, 76, 1080, 444, 240, 34);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '800 24px Inter, -apple-system, sans-serif';
+    ctx.fillText('PEAK DAILY STREAK', 112, 1138);
+    ctx.fillStyle = '#ff8a3d';
+    ctx.font = '900 68px Inter, -apple-system, sans-serif';
+    ctx.fillText('26 Days', 112, 1230);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '600 26px Inter, -apple-system, sans-serif';
+    ctx.fillText('Nov 30 – Dec 25', 112, 1280);
+
+    drawGlassBox(ctx, 560, 1080, 444, 240, 34);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '800 24px Inter, -apple-system, sans-serif';
+    ctx.fillText('DECEMBER TEAR', 596, 1138);
+    ctx.fillStyle = '#4ade80';
+    ctx.font = '900 68px Inter, -apple-system, sans-serif';
+    ctx.fillText('30 / 31', 596, 1230);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '600 26px Inter, -apple-system, sans-serif';
+    ctx.fillText('96.8% active days', 596, 1280);
+
+    drawGlassBox(ctx, 76, 1590, 928, 210, 34, 'rgba(74,222,128,0.32)');
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 38px Inter, -apple-system, sans-serif';
+    ctx.fillText('“Averaged 5.6 active days every week.”', 118, 1708);
+
+  } else if (cardIndex === 2) {
+    // CARD 3: DAILY RHYTHM
+    ctx.fillStyle = '#ff8a3d';
+    ctx.font = '900 28px Inter, -apple-system, sans-serif';
+    ctx.fillText('03 • DAILY RHYTHM', 76, 275);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 76px Inter, -apple-system, sans-serif';
+    ctx.fillText('The 5:30 PM', 76, 378);
+    ctx.fillStyle = orangeGrad;
+    ctx.fillText('Routine.', 76, 466);
+
+    // Signature Launch Slot Box
+    drawGlassBox(ctx, 76, 560, 928, 260, 34, 'rgba(252,76,2,0.45)');
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '800 24px Inter, -apple-system, sans-serif';
+    ctx.fillText('SIGNATURE LAUNCH SLOT', 116, 622);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 96px Inter, -apple-system, sans-serif';
+    ctx.fillText('5:30 PM', 116, 728);
+    ctx.fillStyle = '#ff8a3d';
+    ctx.font = '800 28px Inter, -apple-system, sans-serif';
+    ctx.fillText('181 sessions • 44% of the year', 116, 780);
+
+    // Circle Badge
+    ctx.beginPath();
+    ctx.arc(870, 690, 76, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(252, 76, 2, 0.18)';
+    ctx.fill();
+    ctx.lineWidth = 10;
+    ctx.strokeStyle = '#fc4c02';
+    ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 38px Inter, -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('44%', 870, 704);
+    ctx.textAlign = 'left';
+
+    // Sport Bar 1: CrossFit
+    drawGlassBox(ctx, 76, 870, 928, 240, 34);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 38px Inter, -apple-system, sans-serif';
+    ctx.fillText('CrossFit', 116, 940);
+    ctx.fillStyle = '#ff8a3d';
+    ctx.font = '900 32px Inter, -apple-system, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText('273 sessions • 77% hrs', 964, 940);
+    ctx.textAlign = 'left';
+
+    roundRectPath(ctx, 116, 976, 848, 26, 13);
+    ctx.fillStyle = 'rgba(255,255,255,0.12)';
+    ctx.fill();
+    roundRectPath(ctx, 116, 976, 848 * 0.77, 26, 13);
+    ctx.fillStyle = orangeGrad;
+    ctx.fill();
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '600 26px Inter, -apple-system, sans-serif';
+    ctx.fillText('224.2 hrs • 92,151 kcal • 182 bpm peak HR', 116, 1062);
+
+    // Sport Bar 2: Walking & Hikes
+    drawGlassBox(ctx, 76, 1148, 928, 240, 34);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 38px Inter, -apple-system, sans-serif';
+    ctx.fillText('Walking & Hikes', 116, 1218);
+    ctx.fillStyle = '#7dd3fc';
+    ctx.font = '900 32px Inter, -apple-system, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText('134 sessions • 3.4 marathons', 964, 1218);
+    ctx.textAlign = 'left';
+
+    roundRectPath(ctx, 116, 1254, 848, 26, 13);
+    ctx.fillStyle = 'rgba(255,255,255,0.12)';
+    ctx.fill();
+    roundRectPath(ctx, 116, 1254, 848 * 0.34, 26, 13);
+    ctx.fillStyle = '#38bdf8';
+    ctx.fill();
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '600 26px Inter, -apple-system, sans-serif';
+    ctx.fillText('88.8 mi walked + 13.9 mi hiking', 116, 1340);
+
+    drawGlassBox(ctx, 76, 1590, 928, 210, 34);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 36px Inter, -apple-system, sans-serif';
+    ctx.fillText('“Same time, steady effort—5:30 PM', 118, 1676);
+    ctx.fillText('became the daily anchor.”', 118, 1734);
+
+  } else if (cardIndex === 3) {
+    // CARD 4: THE JOURNEY
+    ctx.fillStyle = '#ff8a3d';
+    ctx.font = '900 28px Inter, -apple-system, sans-serif';
+    ctx.fillText('04 • THE JOURNEY', 76, 275);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 66px Inter, -apple-system, sans-serif';
+    ctx.fillText('From 2023 Reset to', 76, 368);
+    ctx.fillText('All-Time Highs.', 76, 446);
+
+    ctx.fillStyle = orangeGrad;
+    ctx.font = '900 198px Inter, -apple-system, sans-serif';
+    ctx.fillText('+557%', 68, 665);
+
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '800 28px Inter, -apple-system, sans-serif';
+    ctx.fillText('3-YEAR WORKOUT SURGE (63 → 414)', 76, 725);
+
+    // Comeback Line Chart Box
+    drawGlassBox(ctx, 76, 785, 928, 460, 34);
+    const pts = [
+      { x: 175, y: 1125, yr: '2023', val: '63', hi: false },
+      { x: 415, y: 985, yr: '2024', val: '252', hi: false },
+      { x: 655, y: 915, yr: '2025', val: '354', hi: false },
+      { x: 895, y: 865, yr: '2026', val: '414', hi: true }
+    ];
+
+    // Area fill
+    const areaG = ctx.createLinearGradient(0, 865, 0, 1155);
+    areaG.addColorStop(0, 'rgba(252, 76, 2, 0.42)');
+    areaG.addColorStop(1, 'rgba(252, 76, 2, 0)');
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    pts.slice(1).forEach(p => ctx.lineTo(p.x, p.y));
+    ctx.lineTo(pts[3].x, 1155);
+    ctx.lineTo(pts[0].x, 1155);
+    ctx.closePath();
+    ctx.fillStyle = areaG;
+    ctx.fill();
+
+    // Line
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    pts.slice(1).forEach(p => ctx.lineTo(p.x, p.y));
+    ctx.strokeStyle = '#fc4c02';
+    ctx.lineWidth = 10;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+
+    // Nodes & Labels
+    ctx.textAlign = 'center';
+    pts.forEach(p => {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.hi ? 18 : 13, 0, Math.PI * 2);
+      ctx.fillStyle = p.hi ? '#ff8a3d' : (p.yr === '2023' ? '#94a3b8' : '#fc4c02');
+      ctx.fill();
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = p.hi ? '#ffffff' : '#090c14';
+      ctx.stroke();
+
+      ctx.fillStyle = p.hi ? '#ff8a3d' : '#e2e8f0';
+      ctx.font = p.hi ? '900 36px Inter, -apple-system, sans-serif' : '800 30px Inter, -apple-system, sans-serif';
+      ctx.fillText(p.val, p.x, p.y - 32);
+
+      ctx.fillStyle = p.hi ? '#ffffff' : '#94a3b8';
+      ctx.font = p.hi ? '900 30px Inter, -apple-system, sans-serif' : '700 28px Inter, -apple-system, sans-serif';
+      ctx.fillText(p.yr, p.x, 1205);
+    });
+    ctx.textAlign = 'left';
+
+    // Active Days Share Bar
+    drawGlassBox(ctx, 76, 1295, 928, 120, 30);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '700 30px Inter, -apple-system, sans-serif';
+    ctx.fillText('Active Days Share', 118, 1366);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#4ade80';
+    ctx.font = '900 36px Inter, -apple-system, sans-serif';
+    ctx.fillText('16.7% → 80.3%', 962, 1368);
+    ctx.textAlign = 'left';
+
+    drawGlassBox(ctx, 76, 1590, 928, 210, 34, 'rgba(252,76,2,0.4)');
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 36px Inter, -apple-system, sans-serif';
+    ctx.fillText('“Three straight years of leveling up—', 118, 1676);
+    ctx.fillText('and 2026 broke every record.”', 118, 1734);
+
+  } else {
+    // CARD 5: 2026 SUMMARY
+    ctx.fillStyle = '#ff8a3d';
+    ctx.font = '900 28px Inter, -apple-system, sans-serif';
+    ctx.fillText('05 • 2026 SUMMARY', 76, 255);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 72px Inter, -apple-system, sans-serif';
+    ctx.fillText('2026', 76, 345);
+    ctx.fillStyle = orangeGrad;
+    ctx.fillText('YEAR IN SPORT', 278, 345);
+
+    const gridTiles = [
+      { x: 76, y: 400, lbl: 'WORKOUTS', val: '414', sub: '+16.9% vs 2025', hi: true, subCol: '#4ade80' },
+      { x: 560, y: 400, lbl: 'TOTAL HOURS', val: '292.7h', sub: '12.2 full days', hi: false, subCol: '#94a3b8' },
+      { x: 76, y: 650, lbl: 'ACTIVE CALORIES', val: '103,862', sub: '+16.8% vs 2025', hi: false, subCol: '#4ade80' },
+      { x: 560, y: 650, lbl: 'WEEKLY STREAK', val: '52/52', sub: '293 active days (80%)', hi: true, subCol: '#94a3b8' }
+    ];
+
+    gridTiles.forEach(t => {
+      drawGlassBox(ctx, t.x, t.y, 444, 224, 30, t.hi ? 'rgba(252,76,2,0.45)' : 'rgba(255,255,255,0.13)');
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '800 22px Inter, -apple-system, sans-serif';
+      ctx.fillText(t.lbl, t.x + 32, t.y + 54);
+      ctx.fillStyle = t.hi ? orangeGrad : '#ffffff';
+      ctx.font = t.val.length > 5 ? '900 66px Inter, -apple-system, sans-serif' : '900 76px Inter, -apple-system, sans-serif';
+      ctx.fillText(t.val, t.x + 32, t.y + 144);
+      ctx.fillStyle = t.subCol;
+      ctx.font = '700 24px Inter, -apple-system, sans-serif';
+      ctx.fillText(t.sub, t.x + 32, t.y + 194);
+    });
+
+    // Complete Sport Breakdown Box
+    drawGlassBox(ctx, 76, 912, 928, 760, 34);
+    ctx.fillStyle = '#ff8a3d';
+    ctx.font = '900 26px Inter, -apple-system, sans-serif';
+    ctx.fillText('SPORT BREAKDOWN', 116, 976);
+
+    ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(116, 1004);
+    ctx.lineTo(964, 1004);
+    ctx.stroke();
+
+    const sportRows = [
+      { name: 'CrossFit', meta: '273 sessions • 224.2 hrs', accent: true },
+      { name: 'Indoor Walking', meta: '114 sessions • 46.8 hrs • 69.4 mi' },
+      { name: 'Outdoor Walking', meta: '16 sessions • 9.6 hrs • 19.4 mi' },
+      { name: 'Hiking', meta: '4 sessions • 7.4 hrs • 13.9 mi' },
+      { name: 'Cycling (In / Out)', meta: '7 sessions • 3.7 hrs • 11.8 mi' }
+    ];
+
+    sportRows.forEach((row, idx) => {
+      const ry = 1072 + idx * 126;
+      if (idx > 0) {
+        ctx.strokeStyle = 'rgba(255,255,255,0.07)';
+        ctx.beginPath();
+        ctx.moveTo(116, ry - 48);
+        ctx.lineTo(964, ry - 48);
+        ctx.stroke();
+      }
+      ctx.fillStyle = row.accent ? '#ff8a3d' : '#ffffff';
+      ctx.font = '900 34px Inter, -apple-system, sans-serif';
+      ctx.fillText(row.name, 116, ry);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '600 26px Inter, -apple-system, sans-serif';
+      ctx.fillText(row.meta, 116, ry + 40);
+    });
+
+    // Footer Divider
+    ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(76, 1745);
+    ctx.lineTo(1004, 1745);
+    ctx.stroke();
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '800 26px Inter, -apple-system, sans-serif';
+    ctx.fillText('JAN 1 – DEC 31, 2026', 76, 1805);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#ff8a3d';
+    ctx.fillText('5:30 PM ROUTINE', 1004, 1805);
+    ctx.textAlign = 'left';
+  }
+
+  return canvas;
+}
+
+function downloadSingleCard(idx) {
+  try {
+    const canvas = drawCardCanvas(idx);
+    const link = document.createElement('a');
+    link.download = `2026_Year_in_Sport_Card_${idx + 1}.png`;
+    link.href = canvas.toDataURL('image/png');
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    showToast(`Saved Card ${idx + 1} (1080×1920 PNG)`);
+  } catch (err) {
+    console.error(err);
+    showToast('Open "All 5 Vertical PNGs" to save directly.');
+  }
+}
+
+function downloadAllCards() {
+  for (let i = 0; i < TOTAL_CARDS; i++) {
+    setTimeout(() => downloadSingleCard(i), i * 320);
+  }
+}
+
+function openPngGallery() {
+  isPlaying = false;
+  syncPlayUI();
+  const modal = document.getElementById('galleryModal');
+  const grid = document.getElementById('galleryGrid');
+  const titles = ['1. Year in Motion', '2. Consistency', '3. Daily Rhythm', '4. The Journey', '5. 2026 Summary'];
+
+  grid.innerHTML = '';
+  for (let i = 0; i < TOTAL_CARDS; i++) {
+    const canvas = drawCardCanvas(i);
+    const dataUrl = canvas.toDataURL('image/png');
+    const item = document.createElement('div');
+    item.className = 'flex flex-col gap-2 bg-[#111520] border border-white/10 rounded-2xl p-2.5';
+    item.innerHTML = `
+      <img src="${dataUrl}" alt="${titles[i]}" class="w-full rounded-xl border border-white/10 block" />
+      <div class="flex items-center justify-between px-1">
+        <span class="text-xs font-extrabold text-slate-200">${titles[i]}</span>
+        <button type="button" onclick="downloadSingleCard(${i})" class="text-[11px] font-extrabold text-[#ff8a3d] hover:underline cursor-pointer">⬇ Save</button>
+      </div>
+    `;
+    grid.appendChild(item);
+  }
+  modal.classList.add('open');
+}
+
+function closePngGallery() {
+  document.getElementById('galleryModal').classList.remove('open');
+}
+
+// ============================================================
+// INITIALIZE STORY DECK
+// ============================================================
+showCard(0);
+syncPlayUI();
+rafId = requestAnimationFrame(loop);
+</script>
+</body>
+</html>
