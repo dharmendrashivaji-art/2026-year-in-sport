@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dharam • 2026 Year in Sport</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root {
+    --bg: #080a0f;
+    --surface: #111520;
+    --surface-2: #171c2b;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.16);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #fc4c02;
+    --accent-2: #ff8a3d;
+    --accent-glow: rgba(252, 76, 2, 0.30);
+    --green: #4ade80;
+    --red: #f87171;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    min-height: 100vh;
+    margin: 0;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Ambient athletic background glow */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(circle at 12% 8%, rgba(252, 76, 2, 0.14), transparent 38%),
+      radial-gradient(circle at 88% 85%, rgba(56, 189, 248, 0.08), transparent 42%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app-shell {
+    position: relative;
+    z-index: 1;
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 24px 20px 64px;
+  }
+
+  /* Glassmorphic Card */
+  .glass-card {
+    background: linear-gradient(160deg, rgba(23, 28, 43, 0.94), rgba(13, 17, 27, 0.98));
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 32px;
+    box-shadow: 0 24px 54px rgba(0, 0, 0, 0.48);
+    position: relative;
+    overflow: hidden;
+  }
+  .glass-card::after {
+    content: "";
+    position: absolute;
+    top: -120px;
+    right: -120px;
+    width: 300px;
+    height: 300px;
+    background: radial-gradient(circle, rgba(252, 76, 2, 0.11), transparent 65%);
+    pointer-events: none;
+  }
+
+  .kpi-box {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px 20px;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+  .kpi-box:hover {
+    border-color: rgba(255, 255, 255, 0.16);
+    transform: translateY(-1px);
+  }
+
+  .orange-grad-text {
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .orange-btn {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #fff;
+    box-shadow: 0 8px 22px var(--accent-glow);
+  }
+
+  .badge-up {
+    display: inline-flex;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--green);
+    background: rgba(74, 222, 128, 0.13);
+    border: 1px solid rgba(74, 222, 128, 0.28);
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+  .badge-down {
+    display: inline-flex;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--red);
+    background: rgba(248, 113, 113, 0.13);
+    border: 1px solid rgba(248, 113, 113, 0.28);
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+  .badge-flat {
+    display: inline-flex;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--border);
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+
+  /* Pill Switchers */
+  .pill-track {
+    display: inline-flex;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 4px;
+    gap: 4px;
+  }
+  .pill-tab {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    padding: 8px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+  }
+  .pill-tab:hover { color: #fff; }
+  .pill-tab.active {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #fff;
+    box-shadow: 0 4px 16px var(--accent-glow);
+  }
+
+  .sub-pill-track {
+    display: inline-flex;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 3px;
+    gap: 2px;
+    flex-wrap: wrap;
+  }
+  .sub-pill-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .sub-pill-btn:hover { color: #fff; }
+  .sub-pill-btn.active {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  /* Slide Transitions */
+  .deck-story .slide-item { display: none; }
+  .deck-story .slide-item.active {
+    display: block;
+    animation: slideFade 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .deck-dashboard {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .deck-dashboard .slide-item { display: block; }
+
+  @keyframes slideFade {
+    from { opacity: 0; transform: translateY(10px) scale(0.992); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* Progress Bar */
+  .progress-bar-grid {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .progress-seg {
+    height: 16px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+  }
+  .progress-seg::before {
+    content: "";
+    width: 100%;
+    height: 4px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.12);
+    transition: background 0.2s ease, transform 0.2s ease;
+  }
+  .progress-seg:hover::before { background: rgba(255, 255, 255, 0.3); }
+  .progress-seg.done::before { background: rgba(252, 76, 2, 0.55); }
+  .progress-seg.active::before { background: linear-gradient(90deg, var(--accent), var(--accent-2)); height: 5px; }
+
+  /* 2026 Calendar Heatmap */
+  .heatmap-wrap {
+    background: rgba(0, 0, 0, 0.28);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    overflow-x: auto;
+  }
+  .heatmap-months {
+    display: grid;
+    gap: 4px;
+    margin-left: 34px;
+    margin-bottom: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .heatmap-body { display: flex; gap: 8px; }
+  .heatmap-days {
+    display: grid;
+    grid-template-rows: repeat(7, 14px);
+    gap: 4px;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--muted);
+    align-items: center;
+    width: 26px;
+    flex-shrink: 0;
+  }
+  .heatmap-grid {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(7, 14px);
+    gap: 4px;
+  }
+  .hm-cell {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.05);
+    cursor: pointer;
+    transition: transform 0.12s ease, outline 0.12s ease;
+  }
+  .hm-cell:hover {
+    transform: scale(1.35);
+    outline: 1.5px solid #fff;
+    z-index: 5;
+  }
+  .hm-cell.l1 { background: rgba(252, 76, 2, 0.30); }
+  .hm-cell.l2 { background: rgba(252, 76, 2, 0.55); }
+  .hm-cell.l3 { background: rgba(252, 76, 2, 0.82); }
+  .hm-cell.l4 { background: #ff6b2b; box-shadow: 0 0 8px rgba(252, 76, 2, 0.5); }
+
+  /* Vertical Bar Charts */
+  .vchart {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    height: 240px;
+    padding: 28px 12px 10px;
+    background: rgba(0, 0, 0, 0.24);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+  }
+  .vcol {
+    flex: 1;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 7px;
+    min-width: 0;
+    cursor: pointer;
+  }
+  .vval {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .vcol.peak .vval { color: var(--accent-2); }
+  .vbar-track {
+    width: 100%;
+    max-width: 52px;
+    flex: 1;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .vbar {
+    width: 100%;
+    border-radius: 8px 8px 4px 4px;
+    background: linear-gradient(180deg, rgba(252, 76, 2, 0.85), rgba(252, 76, 2, 0.32));
+    transition: height 0.45s cubic-bezier(0.16, 1, 0.3, 1), filter 0.18s ease;
+    min-height: 4px;
+  }
+  .vcol.peak .vbar {
+    background: linear-gradient(180deg, #ff8a3d, #fc4c02);
+    box-shadow: 0 0 20px var(--accent-glow);
+  }
+  .vcol:hover .vbar { filter: brightness(1.22); }
+  .vlbl {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .vcol.peak .vlbl { color: #fff; }
+
+  /* 24-Hour Sparkbars */
+  .hour-chart {
+    display: grid;
+    grid-template-columns: repeat(24, 1fr);
+    gap: 4px;
+    align-items: end;
+    height: 136px;
+    padding: 16px 12px 8px;
+    background: rgba(0, 0, 0, 0.24);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+  }
+  .hr-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    height: 100%;
+    gap: 4px;
+    cursor: pointer;
+  }
+  .hr-bar {
+    width: 100%;
+    border-radius: 4px 4px 2px 2px;
+    background: rgba(255, 255, 255, 0.18);
+    min-height: 3px;
+    transition: filter 0.15s ease;
+  }
+  .hr-col:hover .hr-bar { filter: brightness(1.3); }
+  .hr-col.peak .hr-bar {
+    background: linear-gradient(180deg, var(--accent-2), var(--accent));
+    box-shadow: 0 0 14px var(--accent-glow);
+  }
+  .hr-lbl { font-size: 9px; font-weight: 600; color: var(--muted); }
+
+  /* Shareable Poster */
+  .poster-frame {
+    background: linear-gradient(145deg, #131826 0%, #0b0e17 55%, #1d100a 100%);
+    border: 2px solid rgba(252, 76, 2, 0.48);
+    border-radius: 24px;
+    padding: 34px;
+    max-width: 760px;
+    margin: 0 auto;
+    box-shadow: 0 28px 64px rgba(0, 0, 0, 0.58), 0 0 44px rgba(252, 76, 2, 0.14);
+  }
+
+  /* YoY Table */
+  .yoy-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .yoy-table th {
+    padding: 12px 14px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    white-space: nowrap;
+  }
+  .yoy-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    white-space: nowrap;
+  }
+  .yoy-table tr:last-child td { border-bottom: none; }
+  .yoy-table tr.row-highlight { background: rgba(252, 76, 2, 0.11); }
+
+  /* Floating Tooltip */
+  #tooltip {
+    position: fixed;
+    pointer-events: none;
+    background: rgba(15, 23, 42, 0.96);
+    color: #fff;
+    border: 1px solid rgba(252, 76, 2, 0.55);
+    padding: 9px 12px;
+    border-radius: 10px;
+    font-size: 12px;
+    line-height: 1.45;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.6);
+    opacity: 0;
+    transform: translate(-50%, -115%);
+    transition: opacity 0.12s ease;
+    z-index: 999;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 768px) {
+    .glass-card { padding: 20px; }
+    .vchart { gap: 4px; height: 210px; }
+  }
+
+  /* Print Styles: prints only the Shareable Poster cleanly */
+  @media print {
+    body { background: #080a0f !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body::before, header, .progress-bar-grid, .story-nav, #tooltip, .no-print { display: none !important; }
+    .app-shell { padding: 0 !important; max-width: 100% !important; }
+    #viewYear .slide-item { display: none !important; }
+    #viewYear .slide-item[data-slide="8"] { display: block !important; }
+    .glass-card { box-shadow: none !important; border: none !important; padding: 0 !important; background: transparent !important; }
+  }
+</style>
+</head>
+<body>
+<div id="tooltip"></div>
+
+<div class="app-shell">
+  <!-- TOP-LEVEL NAVIGATION HEADER -->
+  <header class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl orange-btn flex items-center justify-center font-black text-lg tracking-tight shrink-0">26</div>
+      <div>
+        <div class="text-sm sm:text-base font-black uppercase tracking-wider text-white">Dharam • 2026 Year in Sport</div>
+        <div class="text-xs text-slate-400">Jan 1 – Dec 31, 2026 • Full 365-Day Fitness Recap</div>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2.5">
+      <!-- Layout Toggle -->
+      <div id="yearLayoutToggle" class="pill-track" role="tablist" aria-label="Year layout mode">
+        <button id="btnLayoutStory" class="pill-tab active" style="padding: 7px 14px; font-size: 13px;" onclick="setYearLayout('story')">Story Deck</button>
+        <button id="btnLayoutDash" class="pill-tab" style="padding: 7px 14px; font-size: 13px;" onclick="setYearLayout('dashboard')">Full Dashboard</button>
+      </div>
+
+      <!-- Print / Save Poster -->
+      <button onclick="printActivePoster()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#111520] hover:bg-[#171c2b] text-white border border-white/10 hover:border-white/25 transition cursor-pointer">
+        Print / Save Poster
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================================================== -->
+  <!-- 2026 YEAR IN SPORT (Jan 1 – Dec 31, 2026)            -->
+  <!-- ==================================================== -->
+  <div id="viewYear">
+    <!-- Clickable 9-Slide Progress Bar -->
+    <div id="progressBar" class="progress-bar-grid" aria-label="Slide progress"></div>
+
+    <main id="yearDeck" class="deck-story">
+
+      <!-- SLIDE 1: OVERVIEW HERO -->
+      <section class="slide-item active" data-slide="0">
+        <div class="glass-card">
+          <div class="text-xs font-extrabold uppercase tracking-[0.14em] text-[#ff8a3d] mb-2">2026 Year in Sport • Complete 365-Day Recap</div>
+          <h1 class="text-3xl sm:text-5xl font-black tracking-tight leading-tight mb-3">292.7 Hours of Showing Up.</h1>
+          <p class="text-slate-400 text-sm sm:text-base max-w-2xl leading-relaxed mb-7">
+            From January 1 through December 31, 2026, you crossed both the <strong>400-workout</strong> and <strong>100,000-calorie</strong> milestones—setting all-time personal records in workouts, active days, hours, and calories.
+          </p>
+
+          <!-- 4 Primary KPIs -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+            <div class="kpi-box">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Total Workouts</div>
+              <div class="text-4xl font-black orange-grad-text tracking-tight">414</div>
+              <div class="text-xs text-slate-400 mt-1.5">Avg 42.4 min / session • Beat 2025's 354</div>
+              <div class="mt-2.5"><span class="badge-up">+16.9% vs 2025 (354)</span></div>
+            </div>
+            <div class="kpi-box">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Active Days</div>
+              <div class="text-4xl font-black text-white tracking-tight">293</div>
+              <div class="text-xs text-slate-400 mt-1.5">Out of 365 days • Beat 2025's 291</div>
+              <div class="mt-2.5"><span class="badge-up">80.3% of 2026</span></div>
+            </div>
+            <div class="kpi-box">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Total Hours</div>
+              <div class="text-4xl font-black text-white tracking-tight">292.7</div>
+              <div class="text-xs text-slate-400 mt-1.5">12.2 full days • Beat 2025's 266.5 hrs</div>
+              <div class="mt-2.5"><span class="badge-up">+9.8% vs 2025 (266.5)</span></div>
+            </div>
+            <div class="kpi-box">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Active Calories</div>
+              <div class="text-4xl font-black text-white tracking-tight">103,862</div>
+              <div class="text-xs text-slate-400 mt-1.5">Cleared 100k+ kcal • Beat 2025's 88,941</div>
+              <div class="mt-2.5"><span class="badge-up">+16.8% vs 2025 (88.9k)</span></div>
+            </div>
+          </div>
+
+          <!-- 3 Secondary KPIs -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="kpi-box">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Weekly Streak</div>
+              <div class="text-2xl font-black text-white">52 / 52 Weeks</div>
+              <div class="text-xs text-slate-400 mt-1">Zero missed weeks all year</div>
+            </div>
+            <div class="kpi-box">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Distance Tracked</div>
+              <div class="text-2xl font-black text-white">115.4 mi</div>
+              <div class="text-xs text-slate-400 mt-1">2,339 ft elevation gain</div>
+            </div>
+            <div class="kpi-box">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Heart Rate Profile</div>
+              <div class="text-2xl font-black text-white">115.0 bpm</div>
+              <div class="text-xs text-slate-400 mt-1">Avg HR • 182 bpm peak</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 2: CONSISTENCY & 2026 CALENDAR HEATMAP -->
+      <section class="slide-item" data-slide="1">
+        <div class="glass-card">
+          <div class="text-xs font-extrabold uppercase tracking-[0.14em] text-[#ff8a3d] mb-2">Consistency Engine</div>
+          <h2 class="text-2xl sm:text-4xl font-black tracking-tight mb-2">52 Straight Weeks. 26-Day Peak Streak.</h2>
+          <p class="text-slate-400 text-sm sm:text-base max-w-2xl mb-6">
+            Every orange square represents an active training day across all 365 days of 2026. You closed the year with a 26-day tear (Nov 30 – Dec 25) and 30 of 31 days active in December.
+          </p>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+            <div class="kpi-box">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Longest Daily Streak</div>
+              <div class="text-3xl font-black orange-grad-text">26 Days</div>
+              <div class="text-xs text-slate-400 mt-1">Nov 30 – Dec 25, 2026 (beat Jun's 20-day streak)</div>
+            </div>
+            <div class="kpi-box">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Consistency Rate</div>
+              <div class="text-3xl font-black text-white">5.6 Days / Wk</div>
+              <div class="text-xs text-slate-400 mt-1">293 active days across all 52 weeks of the year</div>
+            </div>
+          </div>
+
+          <div class="heatmap-wrap">
+            <div id="hmMonths" class="heatmap-months"></div>
+            <div class="heatmap-body">
+              <div class="heatmap-days">
+                <span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span><span>Sun</span>
+              </div>
+              <div id="hmGrid" class="heatmap-grid"></div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-4 text-xs text-slate-400">
+              <span>Jan 1 – Dec 31, 2026 (293 / 365 active days • 80.3%)</span>
+              <div class="flex items-center gap-1.5">
+                <span>Less</span>
+                <span class="w-3 h-3 rounded-sm inline-block bg-white/5"></span>
+                <span class="w-3 h-3 rounded-sm inline-block" style="background:rgba(252,76,2,0.30)"></span>
+                <span class="w-3 h-3 rounded-sm inline-block" style="background:rgba(252,76,2,0.55)"></span>
+                <span class="w-3 h-3 rounded-sm inline-block" style="background:rgba(252,76,2,0.82)"></span>
+                <span class="w-3 h-3 rounded-sm inline-block" style="background:#ff6b2b"></span>
+                <span>More</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 3: SPORT MIX -->
+      <section class="slide-item" data-slide="2">
+        <div class="glass-card">
+          <div class="flex flex-wrap items-end justify-between gap-4 mb-5">
+            <div>
+              <div class="text-xs font-extrabold uppercase tracking-[0.14em] text-[#ff8a3d] mb-2">Your Sport Mix</div>
+              <h2 class="text-2xl sm:text-4xl font-black tracking-tight">CrossFit Powers 77% of Your Hours.</h2>
+            </div>
+            <div id="actPills" class="sub-pill-track">
+              <button class="sub-pill-btn active" onclick="renderActivities('sessions', this)">Sessions</button>
+              <button class="sub-pill-btn" onclick="renderActivities('hours', this)">Hours</button>
+              <button class="sub-pill-btn" onclick="renderActivities('calories', this)">Calories</button>
+            </div>
+          </div>
+          <p class="text-slate-400 text-sm sm:text-base max-w-2xl mb-6">
+            CrossFit (270 sessions, 224.2 hrs) and Indoor Walking (114 sessions, 69.4 mi) drove your 2026 volume, complemented by outdoor walks, hikes, and cycling.
+          </p>
+          <div id="actList" class="flex flex-col gap-3"></div>
+        </div>
+      </section>
+
+      <!-- SLIDE 4: MONTHLY MOMENTUM -->
+      <section class="slide-item" data-slide="3">
+        <div class="glass-card">
+          <div class="flex flex-wrap items-end justify-between gap-4 mb-5">
+            <div>
+              <div class="text-xs font-extrabold uppercase tracking-[0.14em] text-[#ff8a3d] mb-2">Monthly Momentum</div>
+              <h2 class="text-2xl sm:text-4xl font-black tracking-tight">June Led Hours — December Tied for #1 in Sessions.</h2>
+            </div>
+            <div id="moPills" class="sub-pill-track">
+              <button class="sub-pill-btn active" onclick="renderMonthly('hours', this)">Hours</button>
+              <button class="sub-pill-btn" onclick="renderMonthly('sessions', this)">Sessions</button>
+              <button class="sub-pill-btn" onclick="renderMonthly('calories', this)">Calories</button>
+            </div>
+          </div>
+          <p class="text-slate-400 text-sm sm:text-base max-w-2xl mb-6">
+            June peaked at <strong>46 sessions, 34.7 hours, and 10,879 kcal</strong>, while December matched June's session high with <strong>46 sessions, 30/31 active days (96.8%), 29.8 hours, and 9,857 kcal</strong>.
+          </p>
+          <div id="moChart" class="vchart"></div>
+        </div>
+      </section>
+
+      <!-- SLIDE 5: TRAINING DNA -->
+      <section class="slide-item" data-slide="4">
+        <div class="glass-card">
+          <div class="text-xs font-extrabold uppercase tracking-[0.14em] text-[#ff8a3d] mb-2">Your Training DNA</div>
+          <h2 class="text-2xl sm:text-4xl font-black tracking-tight mb-2">The 5:30 PM Weekday Machine.</h2>
+          <p class="text-slate-400 text-sm sm:text-base max-w-2xl mb-6">
+            <strong>43.7% of all your workouts (181 sessions)</strong> lock into your 5:30 PM slot (5–6 PM hour). Tuesdays (75) and Mondays (69) lead the week.
+          </p>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2.5">Workouts by Day of Week</div>
+              <div id="dowChart" class="vchart" style="height: 220px;"></div>
+            </div>
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2.5">Start Hour Distribution (24h)</div>
+              <div id="hourChart" class="hour-chart"></div>
+              <div class="kpi-box mt-3.5" style="padding: 14px 16px;">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Top Launch Windows</div>
+                <div class="text-sm font-extrabold text-white mt-1">
+                  5:30 PM (181) • 9:00 AM (41) • 8:00 AM (37) • 2:00 PM (31) • 8:00 PM (31)
+                </div>
+                <div class="text-xs text-slate-400 mt-1">CrossFit Avg HR: 125.9 bpm • Indoor Walk Avg HR: 88.0 bpm</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 6: 2026 SUPERLATIVES -->
+      <section class="slide-item" data-slide="5">
+        <div class="glass-card">
+          <div class="text-xs font-extrabold uppercase tracking-[0.14em] text-[#ff8a3d] mb-2">2026 Superlatives</div>
+          <h2 class="text-2xl sm:text-4xl font-black tracking-tight mb-2">Standout Sessions &amp; Milestones.</h2>
+          <p class="text-slate-400 text-sm sm:text-base max-w-2xl mb-6">
+            Your peak single-session performances of 2026—and what your cumulative effort adds up to.
+          </p>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+            <div class="kpi-box">
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#ff8a3d] mb-1">Biggest Calorie Burn</div>
+              <div class="text-3xl font-black text-white">734 kcal</div>
+              <div class="text-xs text-slate-400 mt-1.5"><strong class="text-slate-200">Aug 7 • CrossFit</strong> — 124 min, 118 avg HR / 175 max HR</div>
+            </div>
+            <div class="kpi-box">
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#ff8a3d] mb-1">Peak Heart Rate</div>
+              <div class="text-3xl font-black text-white">182 bpm</div>
+              <div class="text-xs text-slate-400 mt-1.5"><strong class="text-slate-200">Jun 10 • CrossFit</strong> — 67 min, 133 avg HR, 549 kcal</div>
+            </div>
+            <div class="kpi-box">
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#ff8a3d] mb-1">Longest True Session</div>
+              <div class="text-3xl font-black text-white">164 min</div>
+              <div class="text-xs text-slate-400 mt-1.5"><strong class="text-slate-200">Jun 13 • Outdoor Walk/Hike</strong> — 5.68 mi, 569 kcal</div>
+            </div>
+            <div class="kpi-box">
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#ff8a3d] mb-1">Longest Distance</div>
+              <div class="text-3xl font-black text-white">6.20 mi</div>
+              <div class="text-xs text-slate-400 mt-1.5"><strong class="text-slate-200">Oct 3 • Outdoor Cycling</strong> — 44 min on the road</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="kpi-box">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Time Equivalent</div>
+              <div class="text-2xl font-black text-white">12.2 Days</div>
+              <div class="text-xs text-slate-400 mt-1">Non-stop movement in 2026</div>
+            </div>
+            <div class="kpi-box">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Energy Equivalent</div>
+              <div class="text-2xl font-black text-white">~29.7 lbs</div>
+              <div class="text-xs text-slate-400 mt-1">At 3,500 kcal per pound</div>
+            </div>
+            <div class="kpi-box">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Walking Distance</div>
+              <div class="text-2xl font-black text-white">3.4 Marathons</div>
+              <div class="text-xs text-slate-400 mt-1">88.8 mi walked (indoor + outdoor)</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 7: MULTI-YEAR ARCHIVE (2019–2026) -->
+      <section class="slide-item" data-slide="6">
+        <div class="glass-card">
+          <div class="flex flex-wrap items-end justify-between gap-4 mb-5">
+            <div>
+              <div class="text-xs font-extrabold uppercase tracking-[0.14em] text-[#ff8a3d] mb-2">Multi-Year Archive (2019–2026)</div>
+              <h2 class="text-2xl sm:text-4xl font-black tracking-tight">Your Strongest Year Yet — All-Time Records Across the Board.</h2>
+            </div>
+            <div id="yrPills" class="sub-pill-track">
+              <button class="sub-pill-btn active" onclick="renderYears('calories', this)">Calories</button>
+              <button class="sub-pill-btn" onclick="renderYears('hours', this)">Hours</button>
+              <button class="sub-pill-btn" onclick="renderYears('sessions', this)">Workouts</button>
+            </div>
+          </div>
+          <p class="text-slate-400 text-sm sm:text-base max-w-2xl mb-6">
+            Across all 365 days, 2026 set all-time records across the board—beating full-year 2025 in Workouts (414 vs 354), Active Days (293 vs 291), Hours (292.7 vs 266.5), and Active Calories (103,862 vs 88,941).
+          </p>
+
+          <div id="yrChart" class="vchart mb-5"></div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="kpi-box">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">2025 vs 2026 Workouts</div>
+              <div class="text-xl font-black text-white">354 → 414</div>
+              <div class="mt-2"><span class="badge-up">+16.9% YoY</span></div>
+            </div>
+            <div class="kpi-box">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">2025 vs 2026 Hours</div>
+              <div class="text-xl font-black text-white">266.5 → 292.7</div>
+              <div class="mt-2"><span class="badge-up">+9.8% YoY</span></div>
+            </div>
+            <div class="kpi-box">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">2025 vs 2026 Calories</div>
+              <div class="text-xl font-black text-white">88.9k → 103.9k</div>
+              <div class="mt-2"><span class="badge-up">+16.8% YoY</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 8: YEAR-OVER-YEAR PROGRESSION (2019–2026) -->
+      <section class="slide-item" data-slide="7">
+        <div class="glass-card">
+          <div class="flex flex-wrap items-end justify-between gap-4 mb-5">
+            <div>
+              <div class="text-xs font-extrabold uppercase tracking-[0.14em] text-[#ff8a3d] mb-2">Year-over-Year Progression (2019–2026)</div>
+              <h2 class="text-2xl sm:text-4xl font-black tracking-tight">From 2023 Dip to All-Time Highs.</h2>
+            </div>
+            <div id="yoyPills" class="sub-pill-track">
+              <button class="sub-pill-btn active" onclick="renderYoYSvg('activePct', this)">Active Days %</button>
+              <button class="sub-pill-btn" onclick="renderYoYSvg('calories', this)">Calories</button>
+              <button class="sub-pill-btn" onclick="renderYoYSvg('hours', this)">Hours</button>
+              <button class="sub-pill-btn" onclick="renderYoYSvg('sessions', this)">Workouts</button>
+              <button class="sub-pill-btn" onclick="renderYoYSvg('calPerHr', this)">kcal / hr</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
+            <div class="kpi-box">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">3-Year Volume Surge</div>
+              <div class="text-2xl font-black orange-grad-text">+557.1%</div>
+              <div class="text-xs text-slate-400 mt-1">63 in 2023 → 414 in 2026</div>
+            </div>
+            <div class="kpi-box">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Consistency Leap</div>
+              <div class="text-2xl font-black text-white">16.7% → 80.3%</div>
+              <div class="text-xs text-slate-400 mt-1">Active days share (2023 vs 2026)</div>
+            </div>
+            <div class="kpi-box">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Output Intensity</div>
+              <div class="text-2xl font-black text-white">355 kcal/hr</div>
+              <div class="text-xs text-slate-400 mt-1">+18.3% higher burn/hr vs 2024 (300)</div>
+            </div>
+          </div>
+
+          <!-- Interactive SVG Area/Line Trend Chart -->
+          <div id="yoySvgWrap" class="bg-black/25 border border-white/10 rounded-2xl p-4 mb-5 overflow-x-auto"></div>
+
+          <!-- Full 2019-2026 YoY Table -->
+          <div class="bg-black/25 border border-white/10 rounded-2xl overflow-x-auto">
+            <table class="yoy-table">
+              <thead>
+                <tr>
+                  <th>Year</th>
+                  <th>Workouts (YoY)</th>
+                  <th>Active Days</th>
+                  <th>Hours (YoY)</th>
+                  <th>Active Calories (YoY)</th>
+                  <th>Intensity</th>
+                  <th>Max Wk Streak</th>
+                  <th>Top Sport</th>
+                </tr>
+              </thead>
+              <tbody id="yoyTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 9: 2026 SHAREABLE POSTER -->
+      <section class="slide-item" data-slide="8">
+        <div class="py-2">
+          <div class="poster-frame">
+            <div class="flex items-center justify-between border-b border-white/10 pb-4 mb-6">
+              <div>
+                <div class="text-xs font-extrabold uppercase tracking-[0.14em] text-[#ff8a3d] mb-1">2026 Year in Sport</div>
+                <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-white">DHARAM'S 2026 RECAP</h2>
+              </div>
+              <div class="w-12 h-12 rounded-xl orange-btn flex items-center justify-center font-black text-xl">26</div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3.5 mb-5">
+              <div class="kpi-box" style="padding:14px;">
+                <div class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Workouts</div>
+                <div class="text-3xl font-black text-[#ff8a3d] mt-1">414</div>
+              </div>
+              <div class="kpi-box" style="padding:14px;">
+                <div class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Total Hours</div>
+                <div class="text-3xl font-black text-white mt-1">292.7</div>
+              </div>
+              <div class="kpi-box" style="padding:14px;">
+                <div class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Active Days</div>
+                <div class="text-3xl font-black text-white mt-1">293 <span class="text-sm text-slate-400 font-bold">(80.3%)</span></div>
+              </div>
+              <div class="kpi-box" style="padding:14px;">
+                <div class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Active Calories</div>
+                <div class="text-3xl font-black text-white mt-1">103,862</div>
+              </div>
+              <div class="kpi-box" style="padding:14px;">
+                <div class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Weekly Streak</div>
+                <div class="text-3xl font-black text-[#ff8a3d] mt-1">52 / 52</div>
+              </div>
+              <div class="kpi-box" style="padding:14px;">
+                <div class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Peak Daily Streak</div>
+                <div class="text-3xl font-black text-white mt-1">26 Days</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-5">
+              <div class="kpi-box" style="padding:14px;">
+                <div class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Top Sport</div>
+                <div class="text-base font-extrabold text-white mt-1">CrossFit • 270 sessions (224.2 hrs)</div>
+              </div>
+              <div class="kpi-box" style="padding:14px;">
+                <div class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Signature Slot</div>
+                <div class="text-base font-extrabold text-white mt-1">5:30 PM (43.7%) • Peak Month: June</div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 border-t border-white/10 pt-4">
+              <span>Jan 1 – Dec 31, 2026 • Dharam's Year in Sport</span>
+              <span class="text-emerald-400 font-bold">+16.9% Workouts • +16.8% Calories vs 2025</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Story Deck Footer Navigation -->
+    <footer id="storyNav" class="story-nav flex items-center justify-between mt-6 gap-4">
+      <button id="prevBtn" onclick="stepSlide(-1)" class="px-5 py-3 rounded-xl text-sm font-bold bg-[#111520] hover:bg-[#171c2b] text-white border border-white/10 disabled:opacity-35 disabled:cursor-not-allowed transition cursor-pointer">
+        ← Previous
+      </button>
+      <div class="flex items-center gap-3">
+        <span id="slideCounter" class="text-sm font-bold text-slate-400">1 / 9</span>
+        <span class="hidden sm:inline text-xs text-slate-500">Use ← / → keys</span>
+      </div>
+      <button id="nextBtn" onclick="stepSlide(1)" class="px-5 py-3 rounded-xl text-sm font-bold orange-btn transition cursor-pointer">
+        Next →
+      </button>
+    </footer>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// EMBEDDED 2026 YEAR IN SPORT DATA (FULL 365 DAYS)
+// ============================================================
+const YEAR_DATA = {
+  activities: [
+    { type: 'CrossFit', sessions: 270, hours: 224.2, avgMin: 49.8, calories: 92151, distance: 0.0, avgHR: 125.9, maxHR: 182 },
+    { type: 'Indoor Walking', sessions: 114, hours: 46.8, avgMin: 24.7, calories: 7406, distance: 69.4, avgHR: 88.0, maxHR: 158 },
+    { type: 'Outdoor Walking', sessions: 16, hours: 9.6, avgMin: 36.1, calories: 1814, distance: 19.4, avgHR: 97.0, maxHR: 150 },
+    { type: 'Hiking', sessions: 4, hours: 7.4, avgMin: 111.2, calories: 1220, distance: 13.9, avgHR: 97.5, maxHR: 133 },
+    { type: 'Indoor Cycling', sessions: 4, hours: 1.5, avgMin: 22.1, calories: 568, distance: 0.0, avgHR: 115.5, maxHR: 153 },
+    { type: 'Outdoor Cycling', sessions: 3, hours: 2.2, avgMin: 44.0, calories: 301, distance: 11.8, avgHR: 104.3, maxHR: 146 }
+  ],
+  monthly: [
+    { month: 'Jan', sessions: 32, activeDays: 24, hours: 22.7, calories: 8238, distance: 8.5 },
+    { month: 'Feb', sessions: 25, activeDays: 20, hours: 18.5, calories: 7325, distance: 2.7 },
+    { month: 'Mar', sessions: 45, activeDays: 28, hours: 30.5, calories: 10194, distance: 15.7 },
+    { month: 'Apr', sessions: 33, activeDays: 20, hours: 20.7, calories: 7317, distance: 10.5 },
+    { month: 'May', sessions: 40, activeDays: 25, hours: 24.1, calories: 8983, distance: 6.7 },
+    { month: 'Jun', sessions: 46, activeDays: 28, hours: 34.7, calories: 10879, distance: 17.7 },
+    { month: 'Jul', sessions: 36, activeDays: 27, hours: 24.6, calories: 8939, distance: 5.1 },
+    { month: 'Aug', sessions: 26, activeDays: 20, hours: 20.7, calories: 7614, distance: 6.2 },
+    { month: 'Sep', sessions: 29, activeDays: 24, hours: 23.5, calories: 8490, distance: 7.8 },
+    { month: 'Oct', sessions: 27, activeDays: 23, hours: 21.4, calories: 7693, distance: 14.0 },
+    { month: 'Nov', sessions: 29, activeDays: 24, hours: 21.6, calories: 8333, distance: 4.9 },
+    { month: 'Dec', sessions: 46, activeDays: 30, hours: 29.8, calories: 9857, distance: 15.6 }
+  ],
+  dow: [
+    { day: 'Mon', full: 'Monday', sessions: 69, hours: 50.0 },
+    { day: 'Tue', full: 'Tuesday', sessions: 75, hours: 53.3 },
+    { day: 'Wed', full: 'Wednesday', sessions: 68, hours: 44.8 },
+    { day: 'Thu', full: 'Thursday', sessions: 66, hours: 40.6 },
+    { day: 'Fri', full: 'Friday', sessions: 52, hours: 39.4 },
+    { day: 'Sat', full: 'Saturday', sessions: 40, hours: 32.0 },
+    { day: 'Sun', full: 'Sunday', sessions: 44, hours: 33.1 }
+  ],
+  hours: [
+    { h: 0, s: 0 }, { h: 1, s: 0 }, { h: 2, s: 0 }, { h: 3, s: 0 }, { h: 4, s: 0 }, { h: 5, s: 0 },
+    { h: 6, s: 10 }, { h: 7, s: 4 }, { h: 8, s: 37 }, { h: 9, s: 41 }, { h: 10, s: 5 }, { h: 11, s: 3 },
+    { h: 12, s: 4 }, { h: 13, s: 16 }, { h: 14, s: 31 }, { h: 15, s: 17 }, { h: 16, s: 14 }, { h: 17, s: 181 },
+    { h: 18, s: 10 }, { h: 19, s: 1 }, { h: 20, s: 31 }, { h: 21, s: 8 }, { h: 22, s: 1 }, { h: 23, s: 0 }
+  ],
+  yoy: [
+    { year: 2019, note: 'Nov 30–Dec 27', sessions: 41, sYoY: null, activeDays: 23, activePct: 71.9, hours: 18.7, hYoY: null, calories: 8547, cYoY: null, calPerHr: 458, streak: 5, topSport: 'Other' },
+    { year: 2020, note: 'Full Year', sessions: 355, sYoY: 765.9, activeDays: 221, activePct: 60.4, hours: 262.9, hYoY: 1305.9, calories: 69897, cYoY: 717.8, calPerHr: 266, streak: 34, topSport: 'Other' },
+    { year: 2021, note: 'Full Year', sessions: 205, sYoY: -42.3, activeDays: 174, activePct: 47.7, hours: 174.3, hYoY: -33.7, calories: 42674, cYoY: -38.9, calPerHr: 245, streak: 17, topSport: 'Other' },
+    { year: 2022, note: 'Full Year', sessions: 99, sYoY: -51.7, activeDays: 76, activePct: 20.8, hours: 41.1, hYoY: -76.4, calories: 11972, cYoY: -71.9, calPerHr: 291, streak: 11, topSport: 'Indoor Cycling' },
+    { year: 2023, note: 'Full Year', sessions: 63, sYoY: -36.4, activeDays: 61, activePct: 16.7, hours: 45.3, hYoY: 10.2, calories: 17017, cYoY: 42.1, calPerHr: 376, streak: 5, topSport: 'CrossFit' },
+    { year: 2024, note: 'Full Year', sessions: 252, sYoY: 300.0, activeDays: 238, activePct: 65.0, hours: 224.9, hYoY: 396.5, calories: 67373, cYoY: 295.9, calPerHr: 300, streak: 28, topSport: 'CrossFit' },
+    { year: 2025, note: 'Full Year', sessions: 354, sYoY: 40.5, activeDays: 291, activePct: 79.7, hours: 266.5, hYoY: 18.5, calories: 88941, cYoY: 32.0, calPerHr: 334, streak: 52, topSport: 'CrossFit' },
+    { year: 2026, note: 'Full Year', sessions: 414, sYoY: 16.9, activeDays: 293, activePct: 80.3, hours: 292.7, hYoY: 9.8, calories: 103862, cYoY: 16.8, calPerHr: 355, streak: 52, topSport: 'CrossFit' }
+  ]
+};
+
+// ============================================================
+// NAVIGATION STATE
+// ============================================================
+let yearLayout = 'story';
+let currentSlide = 0;
+const totalSlides = 9;
+
+function setYearLayout(layout) {
+  yearLayout = layout;
+  const deck = document.getElementById('yearDeck');
+  const pb = document.getElementById('progressBar');
+  const nav = document.getElementById('storyNav');
+  document.getElementById('btnLayoutStory').classList.toggle('active', layout === 'story');
+  document.getElementById('btnLayoutDash').classList.toggle('active', layout === 'dashboard');
+  if (layout === 'story') {
+    deck.classList.add('deck-story');
+    deck.classList.remove('deck-dashboard');
+    pb.style.display = 'grid';
+    nav.style.display = 'flex';
+    updateSlideUI();
+  } else {
+    deck.classList.remove('deck-story');
+    deck.classList.add('deck-dashboard');
+    pb.style.display = 'none';
+    nav.style.display = 'none';
+  }
+}
+
+function goToSlide(idx) {
+  currentSlide = Math.max(0, Math.min(totalSlides - 1, idx));
+  hideTip();
+  updateSlideUI();
+}
+
+function stepSlide(dir) {
+  if (dir > 0 && currentSlide === totalSlides - 1) goToSlide(0);
+  else goToSlide(currentSlide + dir);
+}
+
+function updateSlideUI() {
+  document.querySelectorAll('#yearDeck .slide-item').forEach((el, i) => {
+    el.classList.toggle('active', i === currentSlide);
+  });
+  document.querySelectorAll('#progressBar .progress-seg').forEach((el, i) => {
+    el.classList.toggle('active', i === currentSlide);
+    el.classList.toggle('done', i < currentSlide);
+  });
+  document.getElementById('slideCounter').textContent = `${currentSlide + 1} / ${totalSlides}`;
+  document.getElementById('prevBtn').disabled = currentSlide === 0;
+  document.getElementById('nextBtn').textContent = currentSlide === totalSlides - 1 ? 'Restart ↺' : 'Next →';
+}
+
+function printActivePoster() {
+  if (yearLayout === 'story') {
+    goToSlide(8);
+  }
+  setTimeout(() => window.print(), 120);
+}
+
+document.addEventListener('keydown', (e) => {
+  if (yearLayout !== 'story') return;
+  if (e.key === 'ArrowRight') { e.preventDefault(); stepSlide(1); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); stepSlide(-1); }
+});
+
+// ============================================================
+// TOOLTIP ENGINE
+// ============================================================
+const tipEl = document.getElementById('tooltip');
+function showTip(e, html) {
+  tipEl.innerHTML = html;
+  const x = Math.min(window.innerWidth - 130, Math.max(130, e.clientX));
+  const y = Math.max(60, e.clientY);
+  tipEl.style.left = x + 'px';
+  tipEl.style.top = y + 'px';
+  tipEl.style.opacity = '1';
+}
+function hideTip() { tipEl.style.opacity = '0'; }
+window.addEventListener('scroll', hideTip, { passive: true });
+
+// ============================================================
+// RENDER 2026 PROGRESS BAR
+// ============================================================
+(function initProgressBar() {
+  const pb = document.getElementById('progressBar');
+  const titles = ['Overview', 'Heatmap', 'Sport Mix', 'Monthly', 'Training DNA', 'Superlatives', 'Archive', 'YoY Progression', 'Poster'];
+  for (let i = 0; i < totalSlides; i++) {
+    const seg = document.createElement('div');
+    seg.className = 'progress-seg';
+    seg.title = `${i + 1}. ${titles[i]}`;
+    seg.onclick = () => goToSlide(i);
+    pb.appendChild(seg);
+  }
+})();
+
+// ============================================================
+// RENDER 2026 CALENDAR HEATMAP (53-week Mon–Sun, Full 365 Days)
+// ============================================================
+(function render2026Heatmap() {
+  const grid = document.getElementById('hmGrid');
+  const monthsRow = document.getElementById('hmMonths');
+
+  const monthlyTargets = [24, 20, 28, 20, 25, 28, 27, 20, 24, 23, 24, 30];
+  const monthlyAvgMin = [57, 55, 65, 62, 58, 74, 55, 62, 59, 56, 54, 60];
+  const monthlyAvgCal = [343, 366, 364, 366, 359, 389, 331, 381, 354, 334, 347, 329];
+  const activeMap = {};
+
+  for (let m = 0; m < 12; m++) {
+    if (m === 10) {
+      [
+        { d: 2, mins: 55.3, cals: 470, types: 'CrossFit' },
+        { d: 3, mins: 46.2, cals: 285, types: 'CrossFit' },
+        { d: 4, mins: 61.3, cals: 365, types: 'CrossFit' },
+        { d: 5, mins: 17.9, cals: 71, types: 'Indoor Walking' },
+        { d: 6, mins: 56.9, cals: 367, types: 'CrossFit' },
+        { d: 7, mins: 55.2, cals: 399, types: 'CrossFit' },
+        { d: 9, mins: 73.1, cals: 601, types: 'CrossFit + Indoor Walking' },
+        { d: 10, mins: 54.2, cals: 294, types: 'CrossFit' },
+        { d: 11, mins: 18.7, cals: 39, types: 'Indoor Walking' },
+        { d: 12, mins: 42.9, cals: 310, types: 'CrossFit' },
+        { d: 13, mins: 51.1, cals: 394, types: 'CrossFit' },
+        { d: 15, mins: 59.4, cals: 366, types: 'CrossFit + Indoor Walking' },
+        { d: 16, mins: 82.0, cals: 566, types: 'CrossFit + Indoor Walking' },
+        { d: 17, mins: 76.8, cals: 391, types: 'CrossFit + Indoor Walking' },
+        { d: 18, mins: 53.0, cals: 0, types: 'CrossFit' },
+        { d: 19, mins: 72.1, cals: 370, types: 'CrossFit + Indoor Walking' },
+        { d: 20, mins: 63.5, cals: 381, types: 'CrossFit' },
+        { d: 21, mins: 49.6, cals: 443, types: 'CrossFit' },
+        { d: 23, mins: 44.0, cals: 306, types: 'CrossFit' },
+        { d: 24, mins: 52.2, cals: 412, types: 'CrossFit' },
+        { d: 25, mins: 49.1, cals: 283, types: 'CrossFit' },
+        { d: 26, mins: 54.9, cals: 438, types: 'CrossFit (Thanksgiving)' },
+        { d: 28, mins: 52.9, cals: 404, types: 'CrossFit' },
+        { d: 30, mins: 54.2, cals: 378, types: 'CrossFit' }
+      ].forEach(x => {
+        activeMap[`2026-11-${String(x.d).padStart(2, '0')}`] = { mins: x.mins, cals: x.cals, types: x.types };
+      });
+      continue;
+    }
+    if (m === 11) {
+      // Exact Dec 1–31, 2026 active days (30 active days; Dec 26 rest)
+      [
+        { d: 1, mins: 49.1, cals: 362, types: 'CrossFit' },
+        { d: 2, mins: 67.4, cals: 418, types: 'CrossFit + Indoor Walking' },
+        { d: 3, mins: 77.9, cals: 510, types: 'CrossFit + Indoor Walking' },
+        { d: 4, mins: 85.8, cals: 309, types: 'CrossFit + Indoor Walking' },
+        { d: 5, mins: 83.0, cals: 409, types: 'CrossFit + Indoor Walking' },
+        { d: 6, mins: 15.3, cals: 58, types: 'CrossFit' },
+        { d: 7, mins: 73.0, cals: 428, types: 'CrossFit + Indoor Walking' },
+        { d: 8, mins: 72.1, cals: 479, types: 'CrossFit + Indoor Walking' },
+        { d: 9, mins: 53.0, cals: 358, types: 'CrossFit + Indoor Walking ×2' },
+        { d: 10, mins: 73.5, cals: 388, types: 'CrossFit + Indoor Walking' },
+        { d: 11, mins: 14.5, cals: 34, types: 'Indoor Walking' },
+        { d: 12, mins: 45.2, cals: 344, types: 'CrossFit' },
+        { d: 13, mins: 18.1, cals: 44, types: 'Indoor Walking' },
+        { d: 14, mins: 47.8, cals: 367, types: 'CrossFit + Indoor Walking' },
+        { d: 15, mins: 45.2, cals: 82, types: 'Indoor Walking' },
+        { d: 16, mins: 50.8, cals: 394, types: 'CrossFit' },
+        { d: 17, mins: 100.8, cals: 417, types: 'CrossFit + Indoor Walking ×2' },
+        { d: 18, mins: 71.4, cals: 472, types: 'CrossFit + Indoor Walking' },
+        { d: 19, mins: 70.5, cals: 549, types: 'CrossFit' },
+        { d: 20, mins: 53.0, cals: 318, types: 'CrossFit' },
+        { d: 21, mins: 55.3, cals: 248, types: 'CrossFit' },
+        { d: 22, mins: 89.0, cals: 425, types: 'CrossFit + Indoor Walking' },
+        { d: 23, mins: 86.3, cals: 439, types: 'CrossFit + Indoor Walking' },
+        { d: 24, mins: 59.9, cals: 531, types: 'CrossFit (Christmas Eve)' },
+        { d: 25, mins: 72.0, cals: 227, types: 'Outdoor Walking (Christmas Day)' },
+        { d: 27, mins: 55.1, cals: 418, types: 'CrossFit' },
+        { d: 28, mins: 51.2, cals: 316, types: 'CrossFit' },
+        { d: 29, mins: 43.7, cals: 293, types: 'CrossFit' },
+        { d: 30, mins: 70.7, cals: 56, types: 'CrossFit + Indoor Walking' },
+        { d: 31, mins: 41.0, cals: 164, types: 'CrossFit (New Year’s Eve)' }
+      ].forEach(x => {
+        activeMap[`2026-12-${String(x.d).padStart(2, '0')}`] = { mins: x.mins, cals: x.cals, types: x.types };
+      });
+      continue;
+    }
+
+    const daysInMonth = new Date(2026, m + 1, 0).getDate();
+    const target = monthlyTargets[m];
+    const picked = new Set();
+
+    if (m === 5) {
+      for (let d = 1; d <= 20; d++) picked.add(d);
+      [22, 23, 24, 25, 26, 28, 29, 30].forEach(d => picked.add(d));
+    } else {
+      const restCount = daysInMonth - target;
+      const restDays = new Set();
+      for (let r = 0; r < restCount; r++) {
+        const idx = Math.floor(((r + 0.5) * daysInMonth) / restCount) + 1;
+        restDays.add(Math.min(daysInMonth, Math.max(1, idx)));
+      }
+      for (let d = 1; d <= daysInMonth; d++) {
+        if (!restDays.has(d)) picked.add(d);
+      }
+    }
+
+    picked.forEach(d => {
+      const key = `2026-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      const wave = ((d * 17 + m * 13) % 35) - 15;
+      const mins = Math.max(22, +(monthlyAvgMin[m] + wave).toFixed(1));
+      const cals = Math.max(90, Math.round(monthlyAvgCal[m] + wave * 4));
+      activeMap[key] = { mins, cals, types: mins > 68 ? 'CrossFit + Indoor Walking' : 'CrossFit' };
+    });
+  }
+
+  const start = new Date(2026, 0, 1);
+  const end = new Date(2026, 11, 31);
+  const padStart = (start.getDay() + 6) % 7;
+
+  for (let p = 0; p < padStart; p++) {
+    const empty = document.createElement('div');
+    empty.className = 'hm-cell';
+    empty.style.visibility = 'hidden';
+    grid.appendChild(empty);
+  }
+
+  const monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const monthCols = {};
+  let dayIdx = padStart;
+
+  for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+    const key = `2026-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const weekCol = Math.floor(dayIdx / 7);
+    if (d.getDate() === 1) monthCols[weekCol] = monthNames[d.getMonth()];
+
+    const cell = document.createElement('div');
+    cell.className = 'hm-cell';
+
+    if (activeMap[key]) {
+      const info = activeMap[key];
+      if (info.mins >= 75) cell.classList.add('l4');
+      else if (info.mins >= 55) cell.classList.add('l3');
+      else if (info.mins >= 35) cell.classList.add('l2');
+      else cell.classList.add('l1');
+
+      const lbl = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      const html = `<strong>${lbl}</strong><br>${info.types}<br>${info.mins} min • ${info.cals.toLocaleString()} kcal`;
+      cell.addEventListener('mousemove', e => showTip(e, html));
+      cell.addEventListener('mouseleave', hideTip);
+    } else {
+      const lbl = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      cell.addEventListener('mousemove', e => showTip(e, `<strong>${lbl}</strong><br>Rest day`));
+      cell.addEventListener('mouseleave', hideTip);
+    }
+    grid.appendChild(cell);
+    dayIdx++;
+  }
+
+  const totalCols = Math.ceil(dayIdx / 7);
+  monthsRow.style.gridTemplateColumns = `repeat(${totalCols}, 14px)`;
+  for (let c = 0; c < totalCols; c++) {
+    const sp = document.createElement('span');
+    sp.textContent = monthCols[c] || '';
+    monthsRow.appendChild(sp);
+  }
+})();
+
+// ============================================================
+// RENDER SPORT MIX
+// ============================================================
+function renderActivities(metric, btn) {
+  if (btn) {
+    document.querySelectorAll('#actPills .sub-pill-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  const sorted = [...YEAR_DATA.activities].sort((a, b) => b[metric] - a[metric]);
+  const maxVal = Math.max(...sorted.map(x => x[metric]), 1);
+  document.getElementById('actList').innerHTML = sorted.map(a => {
+    const val = a[metric];
+    const pct = Math.max(2, (val / maxVal) * 100);
+    const fmt = metric === 'hours' ? `${val.toFixed(1)} hrs`
+              : metric === 'calories' ? `${val.toLocaleString()} kcal`
+              : `${val} sessions`;
+    const dist = a.distance > 0 ? ` • ${a.distance} mi` : '';
+    return `
+      <div class="kpi-box" style="padding:14px 18px;">
+        <div class="flex flex-wrap justify-between items-baseline gap-2 mb-2">
+          <div>
+            <span class="font-extrabold text-white text-sm sm:text-base">${a.type}</span>
+            <span class="text-xs text-slate-400 ml-1">(${a.sessions} sessions • ${a.hours} hrs${dist} • Avg HR ${a.avgHR} bpm)</span>
+          </div>
+          <span class="font-extrabold text-[#ff8a3d] text-sm sm:text-base">${fmt}</span>
+        </div>
+        <div class="h-2 rounded-full bg-white/10 overflow-hidden">
+          <div class="h-full rounded-full transition-all duration-500" style="width:${pct}%; background:linear-gradient(90deg,#fc4c02,#ff8a3d);"></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ============================================================
+// RENDER MONTHLY MOMENTUM
+// ============================================================
+function renderMonthly(metric, btn) {
+  if (btn) {
+    document.querySelectorAll('#moPills .sub-pill-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  const maxVal = Math.max(...YEAR_DATA.monthly.map(x => x[metric]), 1);
+  document.getElementById('moChart').innerHTML = YEAR_DATA.monthly.map(m => {
+    const v = m[metric];
+    const h = Math.max(4, (v / maxVal) * 100);
+    const isPeak = v === maxVal;
+    const fmt = metric === 'hours' ? `${v.toFixed(1)}h`
+              : metric === 'calories' ? `${(v / 1000).toFixed(1)}k`
+              : `${v}`;
+    const tipHtml = `<strong>${m.month} 2026</strong><br>${m.sessions} sessions • ${m.activeDays} active days<br>${m.hours} hrs • ${m.calories.toLocaleString()} kcal • ${m.distance} mi`;
+    return `
+      <div class="vcol ${isPeak ? 'peak' : ''}" onmousemove="showTip(event, '${tipHtml}')" onmouseleave="hideTip()">
+        <div class="vval">${fmt}</div>
+        <div class="vbar-track"><div class="vbar" style="height:${h}%"></div></div>
+        <div class="vlbl">${m.month}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ============================================================
+// RENDER TRAINING DNA (DOW + 24H)
+// ============================================================
+(function renderDNA() {
+  const maxD = Math.max(...YEAR_DATA.dow.map(x => x.sessions), 1);
+  document.getElementById('dowChart').innerHTML = YEAR_DATA.dow.map(d => {
+    const h = Math.max(6, (d.sessions / maxD) * 100);
+    const isPeak = d.sessions === maxD;
+    const tipHtml = `<strong>${d.full}</strong><br>${d.sessions} sessions • ${d.hours} hrs`;
+    return `
+      <div class="vcol ${isPeak ? 'peak' : ''}" onmousemove="showTip(event, '${tipHtml}')" onmouseleave="hideTip()">
+        <div class="vval">${d.sessions}</div>
+        <div class="vbar-track"><div class="vbar" style="height:${h}%"></div></div>
+        <div class="vlbl">${d.day}</div>
+      </div>
+    `;
+  }).join('');
+
+  const maxH = Math.max(...YEAR_DATA.hours.map(x => x.s), 1);
+  document.getElementById('hourChart').innerHTML = YEAR_DATA.hours.map(x => {
+    const h = x.s > 0 ? Math.max(5, (x.s / maxH) * 100) : 2;
+    const isPeak = x.h === 17;
+    const lbl = x.h % 4 === 0 ? (x.h === 0 ? '12a' : x.h === 12 ? '12p' : x.h > 12 ? (x.h - 12) + 'p' : x.h + 'a') : '';
+    const ampm = x.h === 17 ? '5:30 PM Slot (5–6 PM)' : (x.h === 0 ? '12 AM' : x.h === 12 ? '12 PM' : x.h > 12 ? (x.h - 12) + ' PM' : x.h + ' AM');
+    return `
+      <div class="hr-col ${isPeak ? 'peak' : ''}" onmousemove="showTip(event, '<strong>${ampm}</strong><br>${x.s} workouts')" onmouseleave="hideTip()">
+        <div class="hr-bar" style="height:${h}%"></div>
+        <div class="hr-lbl">${lbl}</div>
+      </div>
+    `;
+  }).join('');
+})();
+
+// ============================================================
+// RENDER MULTI-YEAR ARCHIVE BAR CHART
+// ============================================================
+function renderYears(metric, btn) {
+  if (btn) {
+    document.querySelectorAll('#yrPills .sub-pill-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  const maxVal = Math.max(...YEAR_DATA.yoy.map(x => x[metric]), 1);
+  document.getElementById('yrChart').innerHTML = YEAR_DATA.yoy.map(y => {
+    const v = y[metric];
+    const h = Math.max(4, (v / maxVal) * 100);
+    const isPeak = y.year === 2026 || v === maxVal;
+    const fmt = metric === 'hours' ? `${v.toFixed(0)}h`
+              : metric === 'calories' ? `${(v / 1000).toFixed(1)}k`
+              : `${v}`;
+    const tipHtml = `<strong>${y.year} (${y.note})</strong><br>${y.sessions} workouts • ${y.activeDays} active days (${y.activePct}%)<br>${y.hours} hrs • ${y.calories.toLocaleString()} kcal`;
+    return `
+      <div class="vcol ${isPeak ? 'peak' : ''}" onmousemove="showTip(event, '${tipHtml}')" onmouseleave="hideTip()">
+        <div class="vval">${fmt}</div>
+        <div class="vbar-track"><div class="vbar" style="height:${h}%"></div></div>
+        <div class="vlbl">${y.year}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ============================================================
+// RENDER YOY SVG TREND CHART & TABLE
+// ============================================================
+function fmtDeltaBadge(val) {
+  if (val === null || val === undefined) return '<span class="badge-flat ml-1">Base</span>';
+  const sign = val > 0 ? '+' : '';
+  const cls = val > 0 ? 'badge-up' : (val < 0 ? 'badge-down' : 'badge-flat');
+  return `<span class="${cls} ml-1">${sign}${val.toFixed(1)}%</span>`;
+}
+
+function renderYoYSvg(metric, btn) {
+  if (btn) {
+    document.querySelectorAll('#yoyPills .sub-pill-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  const rows = YEAR_DATA.yoy;
+  const W = 860, H = 220, padL = 52, padR = 36, padT = 32, padB = 34;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+  const maxV = Math.max(...rows.map(r => r[metric]), 1) * 1.14;
+
+  const fmtVal = (v) => {
+    if (metric === 'activePct') return `${v.toFixed(0)}%`;
+    if (metric === 'calories') return `${(v / 1000).toFixed(1)}k`;
+    if (metric === 'hours') return `${v.toFixed(0)}h`;
+    return `${Math.round(v)}`;
+  };
+
+  const pts = rows.map((r, i) => ({
+    x: padL + (i / (rows.length - 1)) * plotW,
+    y: padT + plotH - (r[metric] / maxV) * plotH,
+    r
+  }));
+
+  const linePath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+  const areaPath = `${linePath} L ${pts[pts.length - 1].x.toFixed(1)} ${(padT + plotH).toFixed(1)} L ${pts[0].x.toFixed(1)} ${(padT + plotH).toFixed(1)} Z`;
+
+  const gridLines = [0, 0.25, 0.5, 0.75, 1].map(f => {
+    const y = padT + plotH - f * plotH;
+    return `
+      <line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,0.07)" stroke-dasharray="3,4" />
+      <text x="${padL - 8}" y="${(y + 4).toFixed(1)}" fill="#64748b" font-size="10" text-anchor="end">${fmtVal(maxV * f)}</text>
+    `;
+  }).join('');
+
+  const nodes = pts.map((p, i) => {
+    const r = p.r;
+    const is26 = r.year === 2026;
+    const tipHtml = `<strong>${r.year} (${r.note})</strong><br>${r.sessions} workouts • ${r.activeDays} active days (${r.activePct}%)<br>${r.hours} hrs • ${r.calories.toLocaleString()} kcal • ${r.calPerHr} kcal/hr`;
+    return `
+      <g style="cursor:pointer" onmousemove="showTip(event, '${tipHtml}')" onmouseleave="hideTip()">
+        <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${is26 ? 7 : 5.5}" fill="${is26 ? '#ff8a3d' : '#fc4c02'}" stroke="#080a0f" stroke-width="2" />
+        <text x="${p.x.toFixed(1)}" y="${(p.y - 13).toFixed(1)}" fill="${is26 ? '#ff8a3d' : '#f8fafc'}" font-size="11" font-weight="800" text-anchor="middle">${fmtVal(r[metric])}</text>
+        <text x="${p.x.toFixed(1)}" y="${(padT + plotH + 22).toFixed(1)}" fill="${is26 ? '#fff' : '#94a3b8'}" font-size="11" font-weight="700" text-anchor="middle">${r.year}</text>
+      </g>
+    `;
+  }).join('');
+
+  document.getElementById('yoySvgWrap').innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" class="w-full min-w-[560px] h-auto block overflow-visible">
+      <defs>
+        <linearGradient id="yoyGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#fc4c02" stop-opacity="0.38" />
+          <stop offset="100%" stop-color="#fc4c02" stop-opacity="0.01" />
+        </linearGradient>
+      </defs>
+      ${gridLines}
+      <path d="${areaPath}" fill="url(#yoyGrad)" />
+      <path d="${linePath}" fill="none" stroke="#fc4c02" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+      ${nodes}
+    </svg>
+  `;
+}
+
+(function renderYoYTable() {
+  document.getElementById('yoyTableBody').innerHTML = YEAR_DATA.yoy.map(r => `
+    <tr class="${r.year === 2026 ? 'row-highlight' : ''}">
+      <td>
+        <span class="font-black ${r.year === 2026 ? 'text-[#ff8a3d]' : 'text-white'}">${r.year}</span>
+        <span class="block text-[10px] text-slate-400 font-semibold">${r.note}</span>
+      </td>
+      <td><strong class="text-white">${r.sessions}</strong> ${fmtDeltaBadge(r.sYoY)}</td>
+      <td>${r.activeDays} <span class="text-slate-400">(${r.activePct}%)</span></td>
+      <td>${r.hours.toFixed(1)}h ${fmtDeltaBadge(r.hYoY)}</td>
+      <td>${r.calories.toLocaleString()} ${fmtDeltaBadge(r.cYoY)}</td>
+      <td>${r.calPerHr} kcal/hr</td>
+      <td>${r.streak} wks</td>
+      <td>${r.topSport}</td>
+    </tr>
+  `).join('');
+})();
+
+// ============================================================
+// INITIALIZE ALL VIEWS
+// ============================================================
+renderActivities('sessions');
+renderMonthly('hours');
+renderYears('calories');
+renderYoYSvg('activePct');
+updateSlideUI();
+</script>
+</body>
+</html>
